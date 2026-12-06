@@ -8,14 +8,21 @@
     "test": "playwright test",
     "test:ui": "playwright test --ui",
     "test:headed": "playwright test --headed",
-    "test:report": "playwright show-report"
+    "test:report": "playwright show-report",
+    "prepare": "husky"
   },
   "license": "ISC",
   "type": "module",
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx,json,jsonc,css}": "biome format --write --no-errors-on-unmatched",
+    "*.{json,md}": "biome format --write --no-errors-on-unmatched"
+  },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
     "@playwright/test": "latest",
     "@types/node": "26.0.0",
+    "husky": "9.1.7",
+    "lint-staged": "17.7.0",
     "typescript": "7.0.2"
   },
   "engines": {

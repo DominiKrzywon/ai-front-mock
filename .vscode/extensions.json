@@ -1,3 +1,7 @@
 {
-  "recommendations": ["biomejs.biome"]
+  "recommendations": [
+    "ms-playwright.playwright",
+    "biomejs.biome",
+    "PKief.material-icon-theme"
+  ]
 }
