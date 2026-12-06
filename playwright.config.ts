@@ -1,15 +1,14 @@
-import process from 'node:process';
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
-  testDir: './tests',
+  testDir: "./src/tests",
+  outputDir: "./test-results",
   fullyParallel: true,
-  forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
-  reporter: 'html',
-  projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
-    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
-  ],
+  retries: 0,
+  workers: 1,
+  reporter: "html",
+  use: {
+    trace: "on-first-retry",
+  },
+  projects: [{ name: "mockingTests", use: { ...devices["Desktop Chrome"] } }],
 });

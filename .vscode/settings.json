@@ -1,0 +1,16 @@
+{
+  "git.confirmSync": false,
+  "explorer.confirmDelete": false,
+  "files.autoSave": "afterDelay",
+  "[typescript]": {
+    "files.autoSave": "onFocusChange",
+    "editor.defaultFormatter": "biomejs.biome",
+    "editor.formatOnSave": true
+  },
+  "editor.codeActionsOnSave": {
+    "source.fixAll.biome": "explicit"
+  },
+   "files.autoSaveDelay": 500,
+  "playwright.reuseBrowser": true,
+  "chat.mcp.gallery.enabled": true
+}
