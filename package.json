@@ -19,8 +19,10 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
+    "@faker-js/faker": "10.6.0",
     "@playwright/test": "latest",
     "@types/node": "26.0.0",
+    "dotenv": "18.0.10",
     "husky": "9.1.7",
     "lint-staged": "17.7.0",
     "typescript": "7.0.2"
