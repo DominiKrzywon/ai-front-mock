@@ -4,7 +4,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "format": "biome format --write",
-    "check": "biome cheeck --write --unsafe",
+    "check": "biome check .",
     "test": "playwright test",
     "test:ui": "playwright test --ui",
     "test:headed": "playwright test --headed",
@@ -14,8 +14,7 @@
   "license": "ISC",
   "type": "module",
   "lint-staged": {
-    "*.{js,jsx,ts,tsx,json,jsonc,css}": "biome format --write --no-errors-on-unmatched",
-    "*.{json,md}": "biome format --write --no-errors-on-unmatched"
+    "*.{js,jsx,ts,tsx,json,jsonc,css,md}": "biome format --write --no-errors-on-unmatched"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",

@@ -4,10 +4,10 @@
     "enabled": true,
     "clientKind": "git",
     "useIgnoreFile": true,
-    "defaultBranch": "origin/master"
+    "defaultBranch": "origin/main"
   },
   "files": {
-    "includes": ["**", "!**/.vscode/**", ".vscode/extensions.json", "!**/node_modules"],
+    "includes": ["**", "!**/.vscode/*", ".vscode/extensions.json", "!**/node_modules"],
     "ignoreUnknown": false
   },
   "formatter": {
@@ -23,7 +23,7 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true
+      "preset": "recommended"
     }
   },
   "javascript": {
