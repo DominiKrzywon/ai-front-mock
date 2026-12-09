@@ -4,7 +4,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "format": "biome format --write",
-    "check": "biome check .",
+    "check": "biome check --write --unsafe",
+    "check:ci": "biome ci .",
     "test": "playwright test",
     "test:ui": "playwright test --ui",
     "test:headed": "playwright test --headed",

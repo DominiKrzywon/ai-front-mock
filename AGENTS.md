@@ -37,7 +37,8 @@ Use English for identifiers, comments, test descriptions, and repository documen
 | --------------------------------- | ------------------------------------------------- |
 | `npm ci`                          | Install dependencies from the lockfile            |
 | `npx playwright install chromium` | Install Chromium for local tests                  |
-| `npm run check`                   | Check lint and formatting without modifying files |
+| `npm run check`                   | Check lint and formatting and apply Biome fixes   |
+| `npm run check:ci`                | Check lint and formatting without modifying files |
 | `npm run format`                  | Apply formatting changes                          |
 | `npm run typecheck`               | Check TypeScript types without emitting files     |
 | `npm test`                        | Run Playwright tests                              |
