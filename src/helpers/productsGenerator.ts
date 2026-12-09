@@ -1,6 +1,6 @@
 import { faker } from "@faker-js/faker";
+import type { Product } from "@typings/product";
 import { ProductCategory } from "../enums/productCategory.js";
-import type { Product } from "../types/product.js";
 
 export function generateProduct(id: number): Product {
   const dateInThePase = faker.date.past().toISOString();

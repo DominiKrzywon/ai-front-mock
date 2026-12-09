@@ -10,15 +10,26 @@ Use English for identifiers, comments, test descriptions, and repository documen
 - **Playwright Test (`@playwright/test`)** runs browser tests in Chromium. `playwright.config.ts` defines the `mockingTests` project and HTML reporter. The lockfile determines which version `npm ci` installs.
 - **TypeScript (`typescript`, `@types/node`)** provides strict type checking. The project uses ESM. Compiler settings and import aliases are defined in `tsconfig.json`.
 - **Faker (`@faker-js/faker`)** generates product data in `src/helpers/productsGenerator.ts`. A new product uses the same ISO timestamp for `createdAt` and `updatedAt`.
-- **dotenv** is available for environment configuration. `config/.env.local.dist` lists `BASE_URL` and `API_URL`. The Playwright configuration does not yet load these variables. Store local values in `config/.env.local`, which Git ignores.
+- **dotenv** loads `config/.env.local` from the Playwright configuration. Use `config/.env.local.dist` as a template for `BASE_URL`, `API_URL`, `DEMO_USER_CLIENT_USERNAME`, and `DEMO_USER_CLIENT_PASSWORD`. Store local values in the Git-ignored `config/.env.local`.
 - **Biome (`@biomejs/biome`)** handles linting, formatting, and import organization. Its settings are in `biome.json`.
 - **Husky and lint-staged** run the pre-commit checks. The hook formats staged files, runs Playwright tests, and checks TypeScript types.
 
 ## Project structure
 
 - `src/tests/` contains Playwright specs in `*.spec.ts` files.
-- `src/helpers/` contains helpers, including the product generator.
-- `src/types/` and `src/enums/` define product types and categories.
+- `src/pages/` contains page objects with locators, navigation, and page-specific mock methods.
+- `src/fixtures/` contains reusable Playwright fixtures for page objects and login.
+- `src/helpers/` contains shared data helpers, including the product generator and demo user credentials.
+- `src/types/` contains shared types. Import them with `import type` through the `@typings/*` alias. Product categories live in `src/enums/`.
+
+## Playwright test conventions
+
+- Group page object fixtures under the `Pages` type. Each fixture creates its page object from Playwright's `page` and passes it to `use()`.
+- For authenticated specs, import `test` from `@fixtures/loginFixture` and `expect` from `@playwright/test`. The automatic login fixture calls `loginPage.login()` with the default demo user and waits for the dashboard's welcome heading.
+- Navigate directly with a page object's `goto()` when navigation through the UI is outside the behavior under test. `ProductsPage.goto()` opens `/products` relative to the configured `baseURL`.
+- Generate mock data in the spec so each test can edit it after initialization. The products spec starts with `const mockedProducts: Product[] = generateProducts(8)`.
+- Keep `page.route()` and the response payload in the relevant page object. Register the mock before the action that triggers the request. For the catalog, call `await productsPage.mockSearch(mockedProducts)` before `await productsPage.goto()`. The mock handles `GET /api/v1/products/search?page=0&size=12` and defaults to `API_URL` or the current page's origin.
+- Keep assertions in the spec and locators in the page object. The products spec checks the visible `title`, the result count, and each product's visibility in a `for...of` loop. `productByName(name)` uses `getByTestId("product-name")` with `.filter({ hasText: name })`.
 
 ## Commands
 

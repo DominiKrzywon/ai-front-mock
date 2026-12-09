@@ -20,7 +20,7 @@
       "@helpers/*": ["./src/helpers/*"],
       "@pages/*": ["./src/pages/*"],
       "@tests/*": ["./src/tests/*"],
-      "@types/*": ["./src/types/*"]
+      "@typings/*": ["./src/types/*"]
     }
   },
   "exclude": ["node_modules"]
