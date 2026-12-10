@@ -1,17 +1,23 @@
 import { test as base } from "@fixtures/harFixture";
+import { seedAuthSession, signInViaApi } from "@helpers/auth";
+import { demoClientUser } from "@helpers/users";
 import { DashboardPage } from "@pages/dashboardPage";
 import { LoginPage } from "@pages/loginPage";
 import { ProductsPage } from "@pages/productsPage";
-import type { Page } from "@playwright/test";
+import type { AuthSession } from "@typings/authSession";
 
 type Pages = {
   loginPage: LoginPage;
   dashboardPage: DashboardPage;
   productsPage: ProductsPage;
-  login: boolean;
 };
 
-export const test = base.extend<Pages & { authenticatedPage: Page }>({
+type LoginFixtures = {
+  loginViaApi: AuthSession | null;
+  skipAutoLogin: boolean;
+};
+
+export const test = base.extend<Pages & LoginFixtures>({
   loginPage: async ({ page }, use) => {
     await use(new LoginPage(page));
   },
@@ -21,12 +27,15 @@ export const test = base.extend<Pages & { authenticatedPage: Page }>({
   productsPage: async ({ page }, use) => {
     await use(new ProductsPage(page));
   },
-  login: [
-    async ({ loginPage, dashboardPage }, use) => {
-      await loginPage.goto();
-      await loginPage.login();
-      await dashboardPage.welcomeHeading.waitFor();
-      await use(true);
+  skipAutoLogin: [false, { option: true }],
+  loginViaApi: [
+    async ({ baseURL, context, skipAutoLogin }, use) => {
+      if (skipAutoLogin) return use(null);
+      if (!baseURL) throw new Error("Set BASE_URL to initialize the browser session for API login.");
+
+      const session = await signInViaApi(context.request, demoClientUser);
+      await seedAuthSession(context, baseURL, session);
+      await use(session);
     },
     { auto: true },
   ],

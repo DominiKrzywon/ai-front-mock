@@ -44,8 +44,12 @@ export class ProductsPage extends BasePage {
     return this.page.getByTestId("product-item").filter({ has: this.productByName(name) });
   }
 
-  private searchURL(apiURL = process.env.API_URL || this.page.url()): string {
-    return new URL(`/api/v1/products/search?page=0&size=${pageSize}`, apiURL).href;
+  private searchURL(apiURL = process.env.API_URL): string {
+    const path = `/api/v1/products/search?page=0&size=${pageSize}`;
+    if (apiURL) return new URL(path, apiURL).href;
+
+    const pageURL = this.page.url();
+    return pageURL === "about:blank" ? path : new URL(path, pageURL).href;
   }
 
   async mockProducts(products: Product[]): Promise<void> {

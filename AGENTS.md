@@ -1,5 +1,9 @@
 # AGENTS.md
 
+## Implementation style
+
+Keep implementations short and easy to understand at a glance. Prefer straightforward code with clear names and simple control flow.
+
 ## Code language
 
 Use English for identifiers, comments, test descriptions, and repository documentation.
@@ -25,10 +29,10 @@ Use English for identifiers, comments, test descriptions, and repository documen
 ## Playwright test conventions
 
 - Group page object fixtures under the `Pages` type. Each fixture creates its page object from Playwright's `page` and passes it to `use()`.
-- For authenticated specs, import `test` from `@fixtures/loginFixture` and `expect` from `@playwright/test`. The automatic login fixture calls `loginPage.login()` with the default demo user and waits for the dashboard's welcome heading.
+- For authenticated specs, import `test` from `@fixtures/loginFixture` and `expect` from `@playwright/test`. The automatic `loginViaApi` fixture signs in as the default demo user and initializes browser storage before the first navigation. Use `test.use({ skipAutoLogin: true })` in login form tests to start without automatic authentication.
 - Navigate directly with a page object's `goto()` when navigation through the UI is outside the behavior under test. `ProductsPage.goto()` opens `/products` relative to the configured `baseURL`.
 - Generate mock data in the spec so each test can edit it after initialization. The products spec starts with `const mockedProducts: Product[] = generateProducts(8)`.
-- Keep `page.route()` and the response payload in the relevant page object. Register the mock before the action that triggers the request. For the catalog, call `await productsPage.mockSearch(mockedProducts)` before `await productsPage.goto()`. The mock handles `GET /api/v1/products/search?page=0&size=12` and defaults to `API_URL` or the current page's origin.
+- Keep `page.route()` and the response payload in the relevant page object. Register the mock before the action that triggers the request. For the catalog, call `await productsPage.mockSearch(mockedProducts)` before `await productsPage.goto()`. The mock handles `GET /api/v1/products/search?page=0&size=12` and uses `API_URL` when configured. Otherwise, it matches the current page's origin or Playwright's `baseURL` before navigation.
 - Keep assertions in the spec and locators in the page object. The products spec checks the visible `title`, the result count, and each product's visibility in a `for...of` loop. `productByName(name)` uses `getByTestId("product-name")` with `.filter({ hasText: name })`.
 
 ## Commands
