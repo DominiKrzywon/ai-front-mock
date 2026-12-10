@@ -1,6 +1,7 @@
+import { BasePage } from "@pages/basePage";
 import type { Locator, Page } from "@playwright/test";
 
-export class DashboardPage {
+export class DashboardPage extends BasePage {
   readonly welcomeHeading: Locator;
   readonly productsButton: Locator;
   readonly usersButton: Locator;
@@ -12,7 +13,9 @@ export class DashboardPage {
   readonly adminLink: Locator;
   readonly logoutButton: Locator;
 
-  constructor(private readonly page: Page) {
+  constructor(page: Page) {
+    super(page, "/");
+
     const main = page.getByRole("main");
     const navigation = page.getByRole("navigation");
 
@@ -32,9 +35,5 @@ export class DashboardPage {
     this.sendEmailsButton = main.getByRole("button", { name: "Send Emails", exact: true });
     this.adminLink = navigation.getByRole("link", { name: "Admin", exact: true });
     this.logoutButton = navigation.getByRole("button", { name: "Logout", exact: true });
-  }
-
-  async goto(): Promise<void> {
-    await this.page.goto("/");
   }
 }

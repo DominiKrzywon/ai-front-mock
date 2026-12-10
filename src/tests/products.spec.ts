@@ -1,5 +1,5 @@
 import { test } from "@fixtures/loginFixture";
-import { generateProducts } from "@helpers/productsGenerator";
+import { generateProduct, generateProducts } from "@helpers/productsGenerator";
 import { expect } from "@playwright/test";
 import type { Product } from "@typings/product";
 
@@ -14,4 +14,48 @@ test("the products page displays the first page of mocked search results", async
   for (const product of mockedProducts) {
     await expect(productsPage.productByName(product.name)).toBeVisible();
   }
+});
+
+test("does the catalog show an empty state when search returns no products?", async ({ productsPage }) => {
+  await productsPage.mockSearch([]);
+  await productsPage.goto();
+
+  await expect(productsPage.emptyState).toBeVisible();
+  await expect(productsPage.productNames).toHaveCount(0);
+  await expect(productsPage.emptyCategoriesMessage).toBeVisible();
+  await expect(productsPage.categoryItems).toHaveCount(0);
+});
+
+test("does the catalog render a product with a very long name and description?", async ({ productsPage }) => {
+  const product = generateProduct(1, {
+    name: "Industrial Modular Storage Cabinet ".repeat(10).trim(),
+    description: "The cabinet includes adjustable shelves and reinforced mounting hardware. ".repeat(20).trim(),
+  });
+
+  await productsPage.mockSearch([product]);
+  await productsPage.goto();
+
+  await expect(productsPage.productNames).toBeVisible();
+  await expect(productsPage.productNames).toHaveText(product.name);
+  await expect(productsPage.productDescriptions).toBeVisible();
+  await expect(productsPage.productDescriptions).toHaveText(product.description);
+});
+
+test("does the catalog enable Add to Cart only for the in-stock product?", async ({ productsPage }) => {
+  const outOfStockProduct = generateProduct(1, { name: "Compact Desk Lamp", stockQuantity: 0 });
+  const inStockProduct = generateProduct(2, { name: "Adjustable Floor Lamp", stockQuantity: 5 });
+
+  await productsPage.mockSearch([outOfStockProduct, inStockProduct]);
+  await productsPage.goto();
+
+  const outOfStockLabel = productsPage.outOfStockLabel(outOfStockProduct.name);
+  const outOfStockButton = productsPage.addToCartButton(outOfStockProduct.name);
+  const inStockButton = productsPage.addToCartButton(inStockProduct.name);
+
+  await expect(outOfStockLabel).toBeVisible();
+  await expect(outOfStockLabel).toHaveText("Out of stock");
+  await expect(outOfStockButton).toBeVisible();
+  await expect(outOfStockButton).toBeDisabled();
+  await expect(inStockButton).toBeVisible();
+  await expect(inStockButton).toBeEnabled();
 });

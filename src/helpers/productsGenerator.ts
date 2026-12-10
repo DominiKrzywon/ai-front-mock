@@ -2,8 +2,8 @@ import { faker } from "@faker-js/faker";
 import type { Product } from "@typings/product";
 import { ProductCategory } from "../enums/productCategory.js";
 
-export function generateProduct(id: number): Product {
-  const dateInThePase = faker.date.past().toISOString();
+export function generateProduct(id: number, overrides: Partial<Omit<Product, "id">> = {}): Product {
+  const timestamp = faker.date.past().toISOString();
 
   return {
     id,
@@ -13,10 +13,11 @@ export function generateProduct(id: number): Product {
     stockQuantity: faker.number.int({ min: 0, max: 200 }),
     category: faker.helpers.enumValue(ProductCategory),
     imageUrl: faker.image.url(),
-    createdAt: dateInThePase,
-    updatedAt: dateInThePase,
+    createdAt: timestamp,
+    updatedAt: timestamp,
     averageRating: null,
     reviewCount: 0,
+    ...overrides,
   };
 }
 
