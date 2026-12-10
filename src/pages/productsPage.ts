@@ -1,6 +1,10 @@
+import { fileURLToPath } from "node:url";
 import { BasePage } from "@pages/basePage";
 import type { Locator, Page } from "@playwright/test";
 import type { Product } from "@typings/product";
+
+const pageSize = 12;
+const productsHarPath = fileURLToPath(new URL("../hars/network.har", import.meta.url));
 
 export class ProductsPage extends BasePage {
   readonly title: Locator;
@@ -9,6 +13,7 @@ export class ProductsPage extends BasePage {
   readonly emptyState: Locator;
   readonly emptyCategoriesMessage: Locator;
   readonly categoryItems: Locator;
+  readonly countSummary: Locator;
 
   constructor(page: Page) {
     super(page, "/products");
@@ -20,6 +25,7 @@ export class ProductsPage extends BasePage {
     const categoryFilter = page.getByRole("group", { name: "Categories", exact: true });
     this.emptyCategoriesMessage = categoryFilter.getByText("No categories match", { exact: true });
     this.categoryItems = categoryFilter.getByRole("listitem");
+    this.countSummary = page.getByTestId("products-count-summary");
   }
 
   productByName(name: string): Locator {
@@ -38,16 +44,35 @@ export class ProductsPage extends BasePage {
     return this.page.getByTestId("product-item").filter({ has: this.productByName(name) });
   }
 
-  async mockSearch(products: Product[], apiURL = process.env.API_URL || this.page.url()): Promise<void> {
-    const pageSize = 12;
-    const searchURL = new URL(`/api/v1/products/search?page=0&size=${pageSize}`, apiURL);
-    await this.page.route(searchURL.href, async (route) => {
+  private searchURL(apiURL = process.env.API_URL || this.page.url()): string {
+    return new URL(`/api/v1/products/search?page=0&size=${pageSize}`, apiURL).href;
+  }
+
+  async mockProducts(products: Product[]): Promise<void> {
+    await this.page.route(this.searchURL(), (route) => route.fulfill({ json: products }));
+  }
+
+  async mockProductsFromHar(): Promise<void> {
+    await this.page.routeFromHAR(productsHarPath, { url: this.searchURL() });
+  }
+
+  async mockProductsFromJson(): Promise<void> {
+    const path = fileURLToPath(new URL("../mock/products.json", import.meta.url));
+    await this.page.route(this.searchURL(), (route) => {
+      if (route.request().method() !== "GET") return route.fallback();
+      return route.fulfill({ path });
+    });
+  }
+
+  async mockSearch(products: Product[], apiURL?: string): Promise<void> {
+    await this.page.route(this.searchURL(apiURL), (route) => {
       if (route.request().method() !== "GET") return route.fallback();
 
-      const categories = [...new Set(products.map((product) => product.category))];
+      const productsByCategory = Map.groupBy(products, (product) => product.category);
+      const categories = Array.from(productsByCategory, ([value, matches]) => ({ value, count: matches.length }));
       const prices = products.map((product) => product.price);
       const priceRange = prices.length ? { min: Math.min(...prices), max: Math.max(...prices) } : { min: 0, max: 0 };
-      await route.fulfill({
+      return route.fulfill({
         json: {
           content: products,
           pageNumber: 0,
@@ -55,10 +80,7 @@ export class ProductsPage extends BasePage {
           totalElements: products.length,
           totalPages: Math.ceil(products.length / pageSize),
           facets: {
-            categories: categories.map((value) => ({
-              value,
-              count: products.filter((product) => product.category === value).length,
-            })),
+            categories,
             priceRange,
             inStockCount: products.filter((product) => product.stockQuantity > 0).length,
           },

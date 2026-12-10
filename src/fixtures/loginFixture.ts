@@ -1,7 +1,8 @@
+import { test as base } from "@fixtures/harFixture";
 import { DashboardPage } from "@pages/dashboardPage";
 import { LoginPage } from "@pages/loginPage";
 import { ProductsPage } from "@pages/productsPage";
-import { test as base, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 type Pages = {
   loginPage: LoginPage;

@@ -15,6 +15,6 @@
     "source.fixAll.biome": "explicit"
   },
   "files.autoSaveDelay": 500,
-  "playwright.reuseBrowser": true,
+  "playwright.reuseBrowser": false,
   "chat.mcp.gallery.enabled": true
 }

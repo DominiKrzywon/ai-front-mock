@@ -3,6 +3,31 @@ import { generateProduct, generateProducts } from "@helpers/productsGenerator";
 import { expect } from "@playwright/test";
 import type { Product } from "@typings/product";
 
+test("Products page is visible and data are from real page", async ({ productsPage }) => {
+  const expectedProductsCountMessage = "8 products match";
+  await productsPage.goto();
+
+  await expect(productsPage.title).toBeVisible();
+  await expect(productsPage.productNames).toHaveCount(8);
+  await expect(productsPage.countSummary).toContainText(expectedProductsCountMessage);
+});
+
+test("the products page displays the search results recorded in HAR", async ({ productsPage }) => {
+  await productsPage.mockProductsFromHar();
+  await productsPage.goto();
+
+  await expect(productsPage.title).toBeVisible();
+});
+
+test("the products page displays the search results mocked from JSON", async ({ productsPage }) => {
+  await productsPage.mockProductsFromJson();
+  await productsPage.goto();
+
+  await expect(productsPage.title).toBeVisible();
+  await expect(productsPage.productNames).toHaveCount(8);
+  await expect(productsPage.countSummary).toContainText("8 products match");
+});
+
 test("the products page displays the first page of mocked search results", async ({ productsPage }) => {
   const mockedProducts: Product[] = generateProducts(8);
 

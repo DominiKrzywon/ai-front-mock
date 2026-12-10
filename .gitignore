@@ -1,8 +1,11 @@
+#Playwright
 node_modules/
 playwright-report/
 test-results/
 
 # Dotenv
-
 **/.env
 **/.env.local
+
+#HAR files
+./src/hars
