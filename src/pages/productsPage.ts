@@ -6,10 +6,31 @@ import type { Product } from "@typings/product";
 const pageSize = 12;
 const productsHarPath = fileURLToPath(new URL("../hars/network.har", import.meta.url));
 
+function searchResponse(results: Product[]) {
+  const productsByCategory = Map.groupBy(results, (product) => product.category);
+  const categories = Array.from(productsByCategory, ([value, matches]) => ({ value, count: matches.length }));
+  const prices = results.map((product) => product.price);
+  const priceRange = prices.length ? { min: Math.min(...prices), max: Math.max(...prices) } : { min: 0, max: 0 };
+  return {
+    content: results,
+    pageNumber: 0,
+    pageSize,
+    totalElements: results.length,
+    totalPages: Math.ceil(results.length / pageSize),
+    facets: {
+      categories,
+      priceRange,
+      inStockCount: results.filter((product) => product.stockQuantity > 0).length,
+    },
+  };
+}
+
 export class ProductsPage extends BasePage {
   readonly title: Locator;
   readonly productNames: Locator;
   readonly productDescriptions: Locator;
+  readonly searchInput: Locator;
+  readonly clearSearchButton: Locator;
   readonly emptyState: Locator;
   readonly emptyCategoriesMessage: Locator;
   readonly categoryItems: Locator;
@@ -21,6 +42,8 @@ export class ProductsPage extends BasePage {
     this.title = page.getByRole("heading", { name: "Products", level: 1, exact: true });
     this.productNames = page.getByTestId("product-name");
     this.productDescriptions = page.getByTestId("product-description");
+    this.searchInput = page.getByTestId("product-search");
+    this.clearSearchButton = page.getByTestId("clear-search");
     this.emptyState = page.getByText("No products found", { exact: true });
     const categoryFilter = page.getByRole("group", { name: "Categories", exact: true });
     this.emptyCategoriesMessage = categoryFilter.getByText("No categories match", { exact: true });
@@ -44,8 +67,8 @@ export class ProductsPage extends BasePage {
     return this.page.getByTestId("product-item").filter({ has: this.productByName(name) });
   }
 
-  private searchURL(apiURL = process.env.API_URL): string {
-    const path = `/api/v1/products/search?page=0&size=${pageSize}`;
+  private searchURL(apiURL = process.env.API_URL, query = `page=0&size=${pageSize}`): string {
+    const path = `/api/v1/products/search?${query}`;
     if (apiURL) return new URL(path, apiURL).href;
 
     const pageURL = this.page.url();
@@ -68,28 +91,23 @@ export class ProductsPage extends BasePage {
     });
   }
 
-  async mockSearch(products: Product[], apiURL?: string): Promise<void> {
-    await this.page.route(this.searchURL(apiURL), (route) => {
+  async mockSearch(
+    products: Product[],
+    resultsByQuery?: ReadonlyMap<string, Product[]>,
+    apiURL?: string
+  ): Promise<void> {
+    const searchURL = this.searchURL(apiURL, resultsByQuery ? "**" : undefined);
+    await this.page.route(searchURL, (route) => {
       if (route.request().method() !== "GET") return route.fallback();
 
-      const productsByCategory = Map.groupBy(products, (product) => product.category);
-      const categories = Array.from(productsByCategory, ([value, matches]) => ({ value, count: matches.length }));
-      const prices = products.map((product) => product.price);
-      const priceRange = prices.length ? { min: Math.min(...prices), max: Math.max(...prices) } : { min: 0, max: 0 };
-      return route.fulfill({
-        json: {
-          content: products,
-          pageNumber: 0,
-          pageSize,
-          totalElements: products.length,
-          totalPages: Math.ceil(products.length / pageSize),
-          facets: {
-            categories,
-            priceRange,
-            inStockCount: products.filter((product) => product.stockQuantity > 0).length,
-          },
-        },
-      });
+      const { searchParams } = new URL(route.request().url());
+      if (searchParams.get("page") !== "0" || searchParams.get("size") !== String(pageSize)) return route.fallback();
+
+      const query = searchParams.get("q");
+      const results = resultsByQuery && query !== null ? resultsByQuery.get(query) : products;
+      if (!results) return route.fulfill({ status: 400, json: { message: "Unexpected mocked search query" } });
+
+      return route.fulfill({ json: searchResponse(results) });
     });
   }
 }
