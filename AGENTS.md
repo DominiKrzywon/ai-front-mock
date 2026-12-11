@@ -29,11 +29,16 @@ Use English for identifiers, comments, test descriptions, and repository documen
 ## Playwright test conventions
 
 - Group page object fixtures under the `Pages` type. Each fixture creates its page object from Playwright's `page` and passes it to `use()`.
-- For authenticated specs, import `test` from `@fixtures/loginFixture` and `expect` from `@playwright/test`. The automatic `loginViaApi` fixture signs in as the default demo user and initializes browser storage before the first navigation. Use `test.use({ skipAutoLogin: true })` in login form tests to start without automatic authentication.
 - Navigate directly with a page object's `goto()` when navigation through the UI is outside the behavior under test. `ProductsPage.goto()` opens `/products` relative to the configured `baseURL`.
 - Generate mock data in the spec so each test can edit it after initialization. The products spec starts with `const mockedProducts: Product[] = generateProducts(8)`.
 - Keep `page.route()` and the response payload in the relevant page object. Register the mock before the action that triggers the request. For the catalog, call `await productsPage.mockSearch(mockedProducts)` before `await productsPage.goto()`. The mock handles `GET /api/v1/products/search?page=0&size=12` and uses `API_URL` when configured. Otherwise, it matches the current page's origin or Playwright's `baseURL` before navigation.
 - Keep assertions in the spec and locators in the page object. The products spec checks the visible `title`, the result count, and each product's visibility in a `for...of` loop. `productByName(name)` uses `getByTestId("product-name")` with `.filter({ hasText: name })`.
+
+## Fixtures
+
+Import `test` from `@fixtures/loginFixture` and `expect` from `@playwright/test`. The automatic `loginViaApi` fixture signs in as the default demo client and seeds browser storage before the first navigation. Add `test.use({ skipAutoLogin: true })` at the top level of a spec to turn off automatic login for the file. Use the [api-login skill](.agents/skills/api-login/SKILL.md) when adding authenticated tests or roles or signing in through Playwright MCP.
+
+Use the [api-login-admin skill](.agents/skills/api-login-admin/SKILL.md) when an administrative scenario, a user role change, or a Playwright MCP session requires the demo administrator account.
 
 ## Commands
 
