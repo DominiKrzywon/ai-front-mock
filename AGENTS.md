@@ -42,6 +42,8 @@ Use the [api-login-admin skill](.agents/skills/api-login-admin/SKILL.md) when an
 
 ## Commands
 
+Review the project hooks in Codex under Settings > Hooks. The Stop hook runs `npm run typecheck` followed by `npm run check`. The PreToolUse hook checks shell commands and blocks `git push --force` and `git push -f`. It allows `--force-with-lease` and `--force-if-includes`.
+
 | Command                           | Purpose                                           |
 | --------------------------------- | ------------------------------------------------- |
 | `npm ci`                          | Install dependencies from the lockfile            |
