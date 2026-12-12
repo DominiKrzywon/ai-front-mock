@@ -8,12 +8,14 @@ description: Use for new or updated Playwright tests that need a signed-in user,
 
 For login as `DEMO_USER_ADMIN`, use the [Admin API login skill](../api-login-admin/SKILL.md).
 
+For a mocked 401 on the current-user endpoint, keep automatic API login enabled so the browser starts with a seeded session. Follow the [Mock API errors skill](../mock-api-errors/SKILL.md) for the route and assertions.
+
 ## Playwright tests
 
 1. Import `test` from `@fixtures/loginFixture` and `expect` from `@playwright/test`. The automatic `loginViaApi` fixture signs in as `demoClientUser` for each test. Navigate with the relevant page object's `goto()` inside the test.
 2. Follow `src/fixtures/loginFixture.ts` for another role. Define its `Credentials` in `src/helpers/users.ts` using lazy environment variable getters and add the variable names to `config/.env.local.dist`. Keep credentials in the ignored `config/.env.local`. Make the selected credentials available to the automatic fixture before it runs, for example through a typed fixture option set by `test.use`, with `demoClientUser` as the default.
 3. Keep the fixture sequence from `@helpers/auth`. Call `signInViaApi(context.request, credentials)`, then `seedAuthSession(context, baseURL, session)` before navigation, then `use(session)`. The seeding helper registers an origin-scoped initialization script that seeds `token`, `refreshToken`, and `clientSessionId` once per browser storage session.
-4. Set `test.use({ skipAutoLogin: true })` at the top level of a spec to turn off automatic login for that file. Use it when testing unauthenticated behavior or the login form. Use path aliases, `import type` for type-only imports, and comment-free code. Prefer `getByTestId` for locators in page objects.
+4. Set `test.use({ skipAutoLogin: true })` at the top level of a spec or inside a `test.describe` to turn off automatic login for that scope. Use it when testing unauthenticated behavior or the login form. Use path aliases, `import type` for type-only imports, and comment-free code. Prefer `getByTestId` for locators in page objects.
 
 ## Live checks with Playwright MCP
 

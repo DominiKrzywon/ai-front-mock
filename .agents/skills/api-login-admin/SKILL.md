@@ -12,6 +12,8 @@ Read `DEMO_USER_ADMIN_USERNAME` and `DEMO_USER_ADMIN_PASSWORD` from the process 
 
 Use the [API login skill](../api-login/SKILL.md) to add an explicit admin credential option to `src/fixtures/loginFixture.ts` when an admin spec needs one. Read the admin variables lazily in `src/helpers/users.ts` and keep `demoClientUser` as the default. Select admin credentials in the spec before the automatic fixture runs. Use `signInViaApi` and `seedAuthSession` from `src/helpers/auth.ts` to establish the session before navigation.
 
+For admin scenarios with mocked HTTP errors, use the [Mock API errors skill](../mock-api-errors/SKILL.md) once the admin session is seeded.
+
 ## Playwright MCP
 
 1. From the repository root, run `node .agents/skills/api-login-admin/scripts/create-admin-state.mjs`. It signs in through `signInViaApi` and prints the path to a temporary storage state under the Git-ignored `test-results/` directory. If sign-in fails or requires MFA, stop and report the failure without revealing secrets.

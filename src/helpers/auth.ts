@@ -2,11 +2,12 @@ import { randomUUID } from "node:crypto";
 import type { APIRequestContext, BrowserContext } from "@playwright/test";
 import type { AuthSession, SignInResponse } from "@typings/authSession";
 import type { Credentials } from "@typings/credentials";
+import { apiEndpoints } from "./apiEndpoints.ts";
 
 const sessionHeader = "x-client-session-id";
 
 export async function signInViaApi(request: APIRequestContext, credentials: Credentials): Promise<AuthSession> {
-  const path = "/api/v1/users/signin";
+  const path = apiEndpoints.signIn;
   const apiURL = process.env.API_URL;
   const clientSessionId = randomUUID();
   const response = await request.post(apiURL ? new URL(path, apiURL).href : path, {

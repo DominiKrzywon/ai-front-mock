@@ -1,3 +1,4 @@
+import { apiEndpoints, apiRoute } from "@helpers/apiEndpoints";
 import { demoClientUser } from "@helpers/users";
 import { BasePage } from "@pages/basePage";
 import type { Locator, Page } from "@playwright/test";
@@ -37,5 +38,12 @@ export class LoginPage extends BasePage {
     await this.usernameInput.fill(username);
     await this.passwordInput.fill(password);
     await this.submit();
+  }
+
+  async mockSignInUnauthorized(): Promise<void> {
+    await this.page.route(apiRoute(apiEndpoints.signIn), (route) => {
+      if (route.request().method() !== "POST") return route.fallback();
+      return route.fulfill({ status: 401, json: { message: "Invalid username/password" } });
+    });
   }
 }

@@ -1,4 +1,5 @@
 import { fileURLToPath } from "node:url";
+import { apiEndpoints, apiRoute } from "@helpers/apiEndpoints";
 import { BasePage } from "@pages/basePage";
 import type { Locator, Page } from "@playwright/test";
 import type { Product } from "@typings/product";
@@ -35,6 +36,8 @@ export class ProductsPage extends BasePage {
   readonly emptyCategoriesMessage: Locator;
   readonly categoryItems: Locator;
   readonly countSummary: Locator;
+  readonly loadError: Locator;
+  readonly retryButton: Locator;
 
   constructor(page: Page) {
     super(page, "/products");
@@ -49,6 +52,8 @@ export class ProductsPage extends BasePage {
     this.emptyCategoriesMessage = categoryFilter.getByText("No categories match", { exact: true });
     this.categoryItems = categoryFilter.getByRole("listitem");
     this.countSummary = page.getByTestId("products-count-summary");
+    this.loadError = page.getByRole("alert").filter({ hasText: "Error loading products" });
+    this.retryButton = page.getByRole("button", { name: "Retry", exact: true });
   }
 
   productByName(name: string): Locator {
@@ -67,25 +72,29 @@ export class ProductsPage extends BasePage {
     return this.page.getByTestId("product-item").filter({ has: this.productByName(name) });
   }
 
-  private searchURL(apiURL = process.env.API_URL, query = `page=0&size=${pageSize}`): string {
-    const path = `/api/v1/products/search?${query}`;
-    if (apiURL) return new URL(path, apiURL).href;
+  private searchRoute(apiURL?: string, query = `page=0&size=${pageSize}`): string {
+    return apiRoute(`${apiEndpoints.productsSearch}?${query}`, apiURL);
+  }
 
-    const pageURL = this.page.url();
-    return pageURL === "about:blank" ? path : new URL(path, pageURL).href;
+  async mockSearchError(status: 404 | 500): Promise<void> {
+    const message = status === 404 ? "Not Found" : "Internal Server Error";
+    await this.page.route(this.searchRoute(), (route) => {
+      if (route.request().method() !== "GET") return route.fallback();
+      return route.fulfill({ status, json: { message } });
+    });
   }
 
   async mockProducts(products: Product[]): Promise<void> {
-    await this.page.route(this.searchURL(), (route) => route.fulfill({ json: products }));
+    await this.page.route(this.searchRoute(), (route) => route.fulfill({ json: products }));
   }
 
   async mockProductsFromHar(): Promise<void> {
-    await this.page.routeFromHAR(productsHarPath, { url: this.searchURL() });
+    await this.page.routeFromHAR(productsHarPath, { url: this.searchRoute() });
   }
 
   async mockProductsFromJson(): Promise<void> {
     const path = fileURLToPath(new URL("../mock/products.json", import.meta.url));
-    await this.page.route(this.searchURL(), (route) => {
+    await this.page.route(this.searchRoute(), (route) => {
       if (route.request().method() !== "GET") return route.fallback();
       return route.fulfill({ path });
     });
@@ -96,8 +105,8 @@ export class ProductsPage extends BasePage {
     resultsByQuery?: ReadonlyMap<string, Product[]>,
     apiURL?: string
   ): Promise<void> {
-    const searchURL = this.searchURL(apiURL, resultsByQuery ? "**" : undefined);
-    await this.page.route(searchURL, (route) => {
+    const searchRoute = this.searchRoute(apiURL, resultsByQuery ? "**" : undefined);
+    await this.page.route(searchRoute, (route) => {
       if (route.request().method() !== "GET") return route.fallback();
 
       const { searchParams } = new URL(route.request().url());

@@ -3,12 +3,14 @@ import { seedAuthSession, signInViaApi } from "@helpers/auth";
 import { demoClientUser } from "@helpers/users";
 import { DashboardPage } from "@pages/dashboardPage";
 import { LoginPage } from "@pages/loginPage";
+import { ProductDetailsPage } from "@pages/productDetailsPage";
 import { ProductsPage } from "@pages/productsPage";
 import type { AuthSession } from "@typings/authSession";
 
 type Pages = {
   loginPage: LoginPage;
   dashboardPage: DashboardPage;
+  productDetailsPage: ProductDetailsPage;
   productsPage: ProductsPage;
 };
 
@@ -23,6 +25,9 @@ export const test = base.extend<Pages & LoginFixtures>({
   },
   dashboardPage: async ({ page }, use) => {
     await use(new DashboardPage(page));
+  },
+  productDetailsPage: async ({ page }, use) => {
+    await use(new ProductDetailsPage(page));
   },
   productsPage: async ({ page }, use) => {
     await use(new ProductsPage(page));
