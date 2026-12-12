@@ -1,22 +1,14 @@
 import { test } from "@fixtures/loginFixture";
 import { apiEndpoints } from "@helpers/apiEndpoints";
 import { generateProduct } from "@helpers/productsGenerator";
-import { expect, type Page } from "@playwright/test";
+import { waitForApiResponse } from "@helpers/waitForApiResponse";
+import { expect } from "@playwright/test";
 
 test.use({ recordNetwork: false });
 
-function waitForApiResponse(page: Page, method: "GET" | "POST", path: string) {
-  return page.waitForResponse(
-    (response) => response.request().method() === method && new URL(response.url()).pathname === path
-  );
-}
-
 test("the catalog shows an error when product search returns 404", async ({ page, productsPage }) => {
   await productsPage.mockSearchError(404);
-  const [response] = await Promise.all([
-    waitForApiResponse(page, "GET", apiEndpoints.productsSearch),
-    productsPage.goto(),
-  ]);
+  const response = await waitForApiResponse(page, "GET", apiEndpoints.productsSearch, () => productsPage.goto());
 
   expect(response.status()).toBe(404);
   await expect(productsPage.loadError).toBeVisible();
@@ -29,10 +21,7 @@ test("the dashboard redirects to sign-in when the current user request returns 4
   loginPage,
 }) => {
   await dashboardPage.mockCurrentUserUnauthorized();
-  const [response] = await Promise.all([
-    waitForApiResponse(page, "GET", apiEndpoints.currentUser),
-    dashboardPage.goto(),
-  ]);
+  const response = await waitForApiResponse(page, "GET", apiEndpoints.currentUser, () => dashboardPage.goto());
 
   expect(response.status()).toBe(401);
   await expect(page).toHaveURL("/login");
@@ -41,10 +30,7 @@ test("the dashboard redirects to sign-in when the current user request returns 4
 
 test("the catalog shows an error when product search keeps returning 500", async ({ page, productsPage }) => {
   await productsPage.mockSearchError(500);
-  const [response] = await Promise.all([
-    waitForApiResponse(page, "GET", apiEndpoints.productsSearch),
-    productsPage.goto(),
-  ]);
+  const response = await waitForApiResponse(page, "GET", apiEndpoints.productsSearch, () => productsPage.goto());
 
   expect(response.status()).toBe(500);
   await expect(productsPage.loadError).toBeVisible({ timeout: 20_000 });
@@ -58,10 +44,9 @@ test.describe("Sign-in", () => {
     await loginPage.mockSignInUnauthorized();
     await loginPage.goto();
 
-    const [response] = await Promise.all([
-      waitForApiResponse(page, "POST", apiEndpoints.signIn),
-      loginPage.login("mock-user", "mock-password"),
-    ]);
+    const response = await waitForApiResponse(page, "POST", apiEndpoints.signIn, () =>
+      loginPage.login("mock-user", "mock-password")
+    );
 
     expect(response.status()).toBe(401);
     await expect(loginPage.signInError).toHaveText("Invalid username/password");
@@ -77,10 +62,8 @@ test.describe("Product details", () => {
     productDetailsPage,
   }) => {
     await productDetailsPage.mockProductNotFound(productId);
-    const [response] = await Promise.all([
-      waitForApiResponse(page, "GET", apiEndpoints.productDetails(productId)),
-      productDetailsPage.goto(productId),
-    ]);
+    const productPath = apiEndpoints.productDetails(productId);
+    const response = await waitForApiResponse(page, "GET", productPath, () => productDetailsPage.goto(productId));
 
     expect(response.status()).toBe(404);
     await expect(productDetailsPage.notFoundHeading).toBeVisible();
@@ -101,10 +84,9 @@ test.describe("Product details", () => {
     await productDetailsPage.goto(product.id);
     await expect(productDetailsPage.title).toHaveText(product.name);
 
-    const [response] = await Promise.all([
-      waitForApiResponse(page, "POST", apiEndpoints.cartItems),
-      productDetailsPage.addToCartButton.click(),
-    ]);
+    const response = await waitForApiResponse(page, "POST", apiEndpoints.cartItems, () =>
+      productDetailsPage.addToCartButton.click()
+    );
 
     expect(response.status()).toBe(500);
     await expect(productDetailsPage.cartErrorToast).toBeVisible();
@@ -118,10 +100,8 @@ test.describe("Product details", () => {
     const product = generateProduct(productId, { stockQuantity: 0 });
 
     await productDetailsPage.mockProduct(product);
-    const [response] = await Promise.all([
-      waitForApiResponse(page, "GET", apiEndpoints.productDetails(product.id)),
-      productDetailsPage.goto(product.id),
-    ]);
+    const productPath = apiEndpoints.productDetails(product.id);
+    const response = await waitForApiResponse(page, "GET", productPath, () => productDetailsPage.goto(product.id));
 
     expect(response.status()).toBe(200);
     await expect(productDetailsPage.outOfStockLabel).toBeVisible();
