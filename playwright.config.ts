@@ -20,6 +20,8 @@ export default defineConfig({
     ...devices["Desktop Chrome"],
     channel: "chrome",
     trace: "retain-on-failure",
+    screenshot: "only-on-failure",
+    video: "off",
   },
   projects: [
     { name: "login", grep: /@login\b/ },
