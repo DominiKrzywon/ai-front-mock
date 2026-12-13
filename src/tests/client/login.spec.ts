@@ -4,17 +4,19 @@ import { expect } from "@playwright/test";
 
 test.use({ skipAutoLogin: true, recordNetwork: false, trace: "off" });
 
-test("valid client credentials open the client dashboard", async ({ page, loginPage, dashboardPage }) => {
-  await loginPage.goto();
-  await loginPage.login(demoClientUser.username, demoClientUser.password);
+test.describe("Client sign-in", () => {
+  test("valid client credentials open the client dashboard", async ({ page, loginPage, dashboardPage }) => {
+    await loginPage.goto();
+    await loginPage.login(demoClientUser.username, demoClientUser.password);
 
-  await expect(page).toHaveURL("/");
-  await expect(dashboardPage.welcomeHeading).toBeVisible();
-  await expect(dashboardPage.adminLink).toBeHidden();
-});
+    await expect(page).toHaveURL("/");
+    await expect(dashboardPage.welcomeHeading).toBeVisible();
+    await expect(dashboardPage.adminLink).toBeHidden();
+  });
 
-test("the dashboard redirects an unauthenticated visitor to the login form", async ({ dashboardPage, loginPage }) => {
-  await dashboardPage.goto();
+  test("the dashboard redirects an unauthenticated visitor to the login form", async ({ dashboardPage, loginPage }) => {
+    await dashboardPage.goto();
 
-  await expect(loginPage.signInButton).toBeVisible();
+    await expect(loginPage.signInButton).toBeVisible();
+  });
 });

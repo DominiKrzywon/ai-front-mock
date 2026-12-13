@@ -1,8 +1,9 @@
 import { apiEndpoints, apiRoute } from "@helpers/apiEndpoints";
+import { BasePage } from "@pages/basePage";
 import type { Locator, Page } from "@playwright/test";
 import type { Product } from "@typings/product";
 
-export class ProductDetailsPage {
+export class ProductDetailsPage extends BasePage {
   readonly title: Locator;
   readonly notFoundHeading: Locator;
   readonly backToProductsLink: Locator;
@@ -12,7 +13,9 @@ export class ProductDetailsPage {
   readonly decreaseQuantityButton: Locator;
   readonly increaseQuantityButton: Locator;
 
-  constructor(private readonly page: Page) {
+  constructor(page: Page) {
+    super(page, "/products");
+
     const main = page.getByRole("main");
     const error = main.getByRole("alert");
 
@@ -34,8 +37,8 @@ export class ProductDetailsPage {
     return this.page.getByRole("main").getByText(text, { exact: true });
   }
 
-  async goto(id: number): Promise<void> {
-    await this.page.goto(`/products/${id}`);
+  async gotoProduct(id: number): Promise<void> {
+    await this.page.goto(`${this.path}/${id}`);
   }
 
   async mockProductNotFound(id: number): Promise<void> {

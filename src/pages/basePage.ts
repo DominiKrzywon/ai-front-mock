@@ -1,11 +1,21 @@
 import { apiEndpoints, apiRoute } from "@helpers/apiEndpoints";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 export abstract class BasePage {
+  readonly page: Page;
+  readonly toastViewport: Locator;
+  readonly cartIcon: Locator;
+  readonly cartCounter: Locator;
+
   protected constructor(
-    protected readonly page: Page,
-    private readonly path: string
-  ) {}
+    page: Page,
+    protected readonly path: string
+  ) {
+    this.page = page;
+    this.toastViewport = page.getByTestId("toast-viewport");
+    this.cartIcon = page.getByTestId("desktop-cart-icon");
+    this.cartCounter = this.cartIcon.getByTestId("cart-item-count");
+  }
 
   async goto(): Promise<void> {
     await this.page.goto(this.path);

@@ -2,7 +2,7 @@ import type { Page, Response } from "@playwright/test";
 
 export async function waitForApiResponse(
   page: Page,
-  method: "GET" | "POST",
+  method: "GET" | "POST" | "PUT" | "DELETE",
   path: string,
   action: () => Promise<unknown>
 ): Promise<Response> {
