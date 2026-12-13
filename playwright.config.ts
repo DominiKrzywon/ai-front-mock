@@ -19,8 +19,8 @@ export default defineConfig({
     ...(baseURL && { baseURL }),
     ...devices["Desktop Chrome"],
     channel: "chrome",
-    trace: process.env.CI ? "on" : "retain-on-failure",
-    screenshot: process.env.CI ? "on" : "only-on-failure",
+    trace: process.env.CI ? "retain-on-failure" : "on",
+    screenshot: process.env.CI ? "only-on-failure" : "on",
     video: "off",
   },
   projects: [
