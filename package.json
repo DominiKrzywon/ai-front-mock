@@ -15,6 +15,7 @@
     "test:products": "playwright test --project=products",
     "test:cart": "playwright test --project=cart",
     "test:checkout": "playwright test --project=checkout",
+    "test:admin": "playwright test --project=admin",
     "test:errors": "playwright test --project=errors"
   },
   "license": "ISC",

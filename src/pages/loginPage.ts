@@ -1,5 +1,4 @@
 import { apiEndpoints, apiRoute } from "@helpers/apiEndpoints";
-import { demoClientUser } from "@helpers/users";
 import { BasePage } from "@pages/basePage";
 import type { Locator, Page } from "@playwright/test";
 
@@ -30,7 +29,7 @@ export class LoginPage extends BasePage {
     await this.signInButton.click();
   }
 
-  async login(username = demoClientUser.username, password = demoClientUser.password): Promise<void> {
+  async login(username: string, password: string): Promise<void> {
     await this.usernameInput.fill(username);
     await this.passwordInput.fill(password);
     await this.submit();

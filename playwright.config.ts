@@ -19,8 +19,8 @@ export default defineConfig({
     ...(baseURL && { baseURL }),
     ...devices["Desktop Chrome"],
     channel: "chrome",
-    trace: "retain-on-failure",
-    screenshot: "only-on-failure",
+    trace: process.env.CI ? "on" : "retain-on-failure",
+    screenshot: process.env.CI ? "on" : "only-on-failure",
     video: "off",
   },
   projects: [
@@ -28,6 +28,7 @@ export default defineConfig({
     { name: "products", grep: /@products\b/ },
     { name: "cart", grep: /@cart\b/ },
     { name: "checkout", grep: /@checkout\b/ },
+    { name: "admin", grep: /@admin\b/ },
     { name: "errors", grep: /@errors\b/ },
   ],
 });

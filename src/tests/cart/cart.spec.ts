@@ -4,8 +4,6 @@ import { generateProduct } from "@helpers/productsGenerator";
 import { waitForApiResponse } from "@helpers/waitForApiResponse";
 import { expect } from "@playwright/test";
 
-test.use({ recordNetwork: false });
-
 test.describe("Cart workflows", { tag: "@cart" }, () => {
   test("an empty cart offers links back to the catalog", async ({ cartPage }) => {
     const expectedTitle = "Your Cart";

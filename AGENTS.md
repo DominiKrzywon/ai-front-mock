@@ -11,7 +11,7 @@ Use English for identifiers, comments, test descriptions, and repository documen
 ## Environment and dependencies
 
 - **Node.js 26.14.0 and npm 11.21.3** are specified in `.nvmrc` and `package.json`. Run `npm ci` to install dependencies from `package-lock.json`.
-- **Playwright Test (`@playwright/test`)** runs browser tests in Chromium. `playwright.config.ts` defines the tagged `login`, `products`, `cart`, `checkout`, and `errors` projects (two workers, run individually with `npm run test:<project>`) and selects the blob reporter on CI and the HTML reporter locally. The lockfile determines which version `npm ci` installs.
+- **Playwright Test (`@playwright/test`)** runs browser tests in Chromium. `playwright.config.ts` defines the tagged `login`, `products`, `cart`, `checkout`, `admin`, and `errors` projects (two workers, run individually with `npm run test:<project>`) and selects the blob reporter on CI and the HTML reporter locally. The lockfile determines which version `npm ci` installs.
 - **TypeScript (`typescript`, `@types/node`)** provides strict type checking. The project uses ESM. Compiler settings and import aliases are defined in `tsconfig.json`.
 - **Faker (`@faker-js/faker`)** generates product data in `src/helpers/productsGenerator.ts`. A new product uses the same ISO timestamp for `createdAt` and `updatedAt`.
 - **dotenv** loads `config/.env.local` from the Playwright configuration. Use `config/.env.local.dist` as a template for `BASE_URL`, `API_URL`, `DEMO_USER_CLIENT_USERNAME`, `DEMO_USER_CLIENT_PASSWORD`, `DEMO_USER_ADMIN_USERNAME`, and `DEMO_USER_ADMIN_PASSWORD`. Store local values in the Git-ignored `config/.env.local`.
@@ -20,7 +20,7 @@ Use English for identifiers, comments, test descriptions, and repository documen
 
 ## Project structure
 
-- `src/tests/` contains Playwright specs in `*.spec.ts` files grouped by category in `login/`, `products/`, `cart/`, `checkout/`, and `errors/`.
+- `src/tests/` contains Playwright specs in `*.spec.ts` files grouped by category in `login/`, `products/`, `cart/`, `checkout/`, `admin/`, and `errors/`.
 - `src/pages/` contains page objects with locators, navigation, and page-specific mock methods.
 - `src/fixtures/` contains reusable Playwright fixtures for page objects and login.
 - `src/helpers/` contains shared data helpers, including the product generator and demo user credentials.
@@ -36,7 +36,7 @@ Use English for identifiers, comments, test descriptions, and repository documen
 - Generate mock data in the spec so each test can edit it after initialization. The products spec starts with `const mockedProducts: Product[] = generateProducts(8)`.
 - Keep `page.route()` and the response payload in the relevant page object. Register the mock before the action that triggers the request. For the catalog, call `await productsPage.mockSearch(mockedProducts)` before `await productsPage.goto()`. The mock handles `GET /api/v1/products/search?page=0&size=12` and uses `API_URL` when configured. Otherwise, it matches the configured `BASE_URL` origin.
 - Keep assertions in the spec and locators in the page object. The products spec checks the visible `title`, the result count, and each product's visibility in a `for...of` loop. `productByName(name)` uses `getByTestId("product-name")` with `.filter({ hasText: name })`.
-- Use the [mock-api-errors skill](.agents/skills/mock-api-errors/SKILL.md) for mocked HTTP errors. Keep their endpoint paths in `src/helpers/apiEndpoints.ts` and add a separate test for each error in `src/tests/errors/mock-api-errors.spec.ts`.
+- Use the [mock-api-errors skill](.agents/skills/mock-api-errors/SKILL.md) for mocked HTTP errors. Keep their endpoint paths in `src/helpers/apiEndpoints.ts`. Add a separate test for each error in `src/tests/errors/mock-api-errors.spec.ts`. Keep admin conflicts that verify how a feature preserves its state in the corresponding `@admin` spec.
 - Use the [cover-page-with-mocks skill](.agents/skills/cover-page-with-mocks/SKILL.md) to plan or implement mock-driven coverage for a page. Checkout uses the shared `CartPage.mockCart` handlers and generates orders from the mock cart snapshot with `generateOrder`.
 
 ## Fixtures
@@ -44,6 +44,8 @@ Use English for identifiers, comments, test descriptions, and repository documen
 Import `test` from `@fixtures/loginFixture` and `expect` from `@playwright/test`. Global setup refreshes `playwright/.auth/client.json` and `playwright/.auth/admin.json` through the API before each run. Tests load the client state by default. Use `test.use({ role: UserRole.ADMIN })` for admin tests or `test.use({ storageState: { cookies: [], origins: [] } })` to start signed out. Use the [api-login skill](.agents/skills/api-login/SKILL.md) when adding authenticated tests or roles or signing in through Playwright MCP.
 
 Use the [api-login-admin skill](.agents/skills/api-login-admin/SKILL.md) when an administrative scenario, a user role change, or a Playwright MCP session requires the demo administrator account.
+
+Import `test` from `@fixtures/adminFixture` for the `@admin` integration specs. It loads the admin storage state, blocks service workers, mocks the shared shell reads, and rejects unexpected API requests and browser mutations. Register each area's Page Object mocks before navigation.
 
 ## Commands
 
@@ -59,6 +61,7 @@ Review the project hooks in Codex under Settings > Hooks. The Stop hook runs `np
 | `npm run typecheck`               | Check TypeScript types without emitting files     |
 | `npm test`                        | Run Playwright tests                              |
 | `npm run test:checkout`           | Run the checkout project                          |
+| `npm run test:admin`              | Run the admin integration project                 |
 | `npm run test:ui`                 | Open Playwright in interactive mode               |
 | `npm run test:report`             | Open the HTML report                              |
 

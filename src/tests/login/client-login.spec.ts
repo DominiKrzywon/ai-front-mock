@@ -2,7 +2,7 @@ import { test } from "@fixtures/loginFixture";
 import { demoClientUser } from "@helpers/users";
 import { expect } from "@playwright/test";
 
-test.use({ storageState: { cookies: [], origins: [] }, recordNetwork: false, trace: "off" });
+test.use({ storageState: { cookies: [], origins: [] }, trace: "off" });
 
 test.describe("Client sign-in", { tag: "@login" }, () => {
   test("valid client credentials open the client dashboard", async ({ page, loginPage, dashboardPage }) => {

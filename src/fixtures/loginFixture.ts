@@ -1,4 +1,3 @@
-import { test as base } from "@fixtures/harFixture";
 import { authStatePath } from "@helpers/auth";
 import { CartPage } from "@pages/cartPage";
 import { CheckoutPage } from "@pages/checkoutPage";
@@ -7,6 +6,7 @@ import { LoginPage } from "@pages/loginPage";
 import { PaymentPage } from "@pages/paymentPage";
 import { ProductDetailsPage } from "@pages/productDetailsPage";
 import { ProductsPage } from "@pages/productsPage";
+import { test as base } from "@playwright/test";
 import { UserRole } from "../enums/userRole";
 
 type Pages = {

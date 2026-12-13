@@ -6,8 +6,6 @@ import type { Page } from "@playwright/test";
 import { expect } from "@playwright/test";
 import { CheckoutField } from "../../enums/checkoutField";
 
-test.use({ recordNetwork: false });
-
 function countFailedProductSearches(page: Page) {
   let count = 0;
   page.on("requestfailed", (request) => {

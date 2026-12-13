@@ -10,7 +10,7 @@ Read `DEMO_USER_ADMIN_USERNAME` and `DEMO_USER_ADMIN_PASSWORD` from the process 
 
 ## Playwright tests
 
-Use the [API login skill](../api-login/SKILL.md) to add an explicit admin credential option to `src/fixtures/loginFixture.ts` when an admin spec needs one. Read the admin variables lazily in `src/helpers/users.ts` and keep `demoClientUser` as the default. Select admin credentials in the spec before the automatic fixture runs. Use `signInViaApi` and `seedAuthSession` from `src/helpers/auth.ts` to establish the session before navigation.
+Use `test` from `@fixtures/adminFixture` for `@admin` integration specs. It loads the admin storage state prepared by global setup, blocks service workers, and guards API traffic. Register the page-specific mocks before navigation. In other authenticated admin tests, use `test` from `@fixtures/loginFixture` and select `test.use({ role: UserRole.ADMIN })`.
 
 For admin scenarios with mocked HTTP errors, use the [Mock API errors skill](../mock-api-errors/SKILL.md) once the admin session is seeded.
 
