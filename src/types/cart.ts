@@ -12,3 +12,8 @@ export type Cart = {
   totalPrice: number;
   totalItems: number;
 };
+
+export type CartMock = {
+  snapshot: () => Cart;
+  clear: () => void;
+};

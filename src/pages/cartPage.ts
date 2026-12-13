@@ -2,7 +2,7 @@ import { apiEndpoints, apiRoute } from "@helpers/apiEndpoints";
 import { demoClientUser } from "@helpers/users";
 import { BasePage } from "@pages/basePage";
 import type { Locator, Page } from "@playwright/test";
-import type { Cart, CartItem, CartItemQuantity } from "@typings/cart";
+import type { Cart, CartItem, CartItemQuantity, CartMock } from "@typings/cart";
 import type { Product } from "@typings/product";
 
 export class CartPage extends BasePage {
@@ -81,9 +81,13 @@ export class CartPage extends BasePage {
     await this.buttons.clear.click();
   }
 
-  async mockCart(products: readonly Pick<Product, "id" | "price">[]): Promise<void> {
-    const quantities = new Map<number, number>();
+  async mockCart(
+    products: readonly Pick<Product, "id" | "price">[],
+    initialItems: readonly CartItem[] = []
+  ): Promise<CartMock> {
+    const quantities = new Map(initialItems.map(({ productId, quantity }) => [productId, quantity]));
     const pricesInCents = new Map(products.map(({ id, price }) => [id, Math.round(price * 100)]));
+    const clear = () => quantities.clear();
 
     const cartResponse = (): Cart => {
       const items = Array.from(quantities, ([productId, quantity]) => ({ productId, quantity }));
@@ -98,7 +102,7 @@ export class CartPage extends BasePage {
     await this.page.route(apiRoute(apiEndpoints.cart), (route) => {
       const method = route.request().method();
       if (method !== "GET" && method !== "DELETE") return route.fallback();
-      if (method === "DELETE") quantities.clear();
+      if (method === "DELETE") clear();
       return route.fulfill({ json: cartResponse() });
     });
 
@@ -124,5 +128,7 @@ export class CartPage extends BasePage {
       quantities.set(productId, quantity);
       return route.fulfill({ json: cartResponse() });
     });
+
+    return { snapshot: cartResponse, clear };
   }
 }

@@ -1,9 +1,10 @@
-import { test } from "@fixtures/loginFixture";
-import { apiEndpoints } from "@helpers/apiEndpoints";
+import { test } from "@fixtures/checkoutFixture";
+import { apiEndpoints, apiRoute } from "@helpers/apiEndpoints";
 import { generateProduct } from "@helpers/productsGenerator";
 import { waitForApiResponse } from "@helpers/waitForApiResponse";
 import type { Page } from "@playwright/test";
 import { expect } from "@playwright/test";
+import { CheckoutField } from "../../enums/checkoutField";
 
 test.use({ recordNetwork: false });
 
@@ -123,6 +124,8 @@ test.describe("Sign-in", { tag: "@errors" }, () => {
 });
 
 test.describe("Product details", { tag: "@errors" }, () => {
+  test.use({ serviceWorkers: "block" });
+
   const productId = 8;
 
   test("product details show the not-found state when the product request returns 404", async ({
@@ -152,12 +155,14 @@ test.describe("Product details", { tag: "@errors" }, () => {
 
   test("adding an in-stock product shows an error when the cart request returns 500", async ({
     page,
+    cartPage,
     productDetailsPage,
   }) => {
     // Arrange
     const expectedError = "Failed to update cart. Please try again.";
     const product = generateProduct(productId, { stockQuantity: 5 });
 
+    await cartPage.mockCart([product]);
     await productDetailsPage.mockProduct(product);
     await productDetailsPage.mockAddToCartError();
     await productDetailsPage.gotoProduct(product.id);
@@ -172,5 +177,128 @@ test.describe("Product details", { tag: "@errors" }, () => {
     await expect(productDetailsPage.cartErrorToast).toBeVisible();
     await expect(productDetailsPage.cartErrorToast).toHaveText(expectedError);
     await expect(productDetailsPage.title).toHaveText(product.name);
+  });
+});
+
+test.describe("Checkout", { tag: "@errors" }, () => {
+  test.use({ serviceWorkers: "block" });
+
+  test("checkout displays an address validation error returned by the API", async ({
+    page,
+    checkoutPage,
+    prepareCheckout,
+  }) => {
+    // Arrange
+    const expectedError = "ZIP code is invalid";
+    const { address, cart, orderAttempts } = await prepareCheckout();
+    const originalCart = cart.snapshot();
+    await checkoutPage.mockOrderError(400, { zipCode: expectedError });
+    await checkoutPage.goto();
+    await checkoutPage.fillAddress(address);
+
+    // Act
+    const response = await waitForApiResponse(page, "POST", apiEndpoints.orders, () =>
+      checkoutPage.submitButton.click()
+    );
+
+    // Assert
+    expect(response.status()).toBe(400);
+    await expect(checkoutPage.fieldError(CheckoutField.ZIP_CODE)).toHaveText(expectedError);
+    await expect(checkoutPage.field(CheckoutField.ZIP_CODE)).toBeEditable();
+    await expect(page).toHaveURL("/checkout");
+    expect(cart.snapshot()).toEqual(originalCart);
+    expect(orderAttempts()).toBe(1);
+  });
+
+  test("a stock conflict tells the shopper to review the preserved cart", async ({
+    page,
+    cartPage,
+    checkoutPage,
+    prepareCheckout,
+  }) => {
+    // Arrange
+    const expectedError =
+      "Some items are no longer available in the requested quantity. Your cart was preserved; review it before trying again.";
+    const expectedQuantity = "2";
+    const expectedTotal = "$49.00";
+    const { address, product, orderAttempts } = await prepareCheckout();
+    await checkoutPage.mockOrderError(409, { message: "Insufficient stock for this product" });
+    await checkoutPage.goto();
+    await checkoutPage.fillAddress(address);
+
+    // Act
+    const response = await waitForApiResponse(page, "POST", apiEndpoints.orders, () =>
+      checkoutPage.submitButton.click()
+    );
+
+    // Assert
+    expect(response.status()).toBe(409);
+    await expect(checkoutPage.availabilityError).toHaveText(expectedError);
+    await expect(page).toHaveURL("/checkout");
+    await checkoutPage.backToCartLink.click();
+    await expect(page).toHaveURL("/cart");
+    await expect(cartPage.itemQuantity(product.id)).toHaveText(expectedQuantity);
+    await expect(cartPage.summaryTotalPrice).toHaveText(expectedTotal);
+    expect(orderAttempts()).toBe(1);
+  });
+
+  test("checkout preserves the cart when the inventory service is unavailable", async ({
+    page,
+    checkoutPage,
+    prepareCheckout,
+  }) => {
+    // Arrange
+    const expectedError = "Inventory service unavailable";
+    const expectedButton = "Place Order";
+    const { address, cart, orderAttempts } = await prepareCheckout();
+    const originalCart = cart.snapshot();
+    await checkoutPage.mockOrderError(503, { message: expectedError });
+    await checkoutPage.goto();
+    await checkoutPage.fillAddress(address);
+
+    // Act
+    const response = await waitForApiResponse(page, "POST", apiEndpoints.orders, () =>
+      checkoutPage.submitButton.click()
+    );
+
+    // Assert
+    expect(response.status()).toBe(503);
+    await expect(checkoutPage.submitError).toHaveText(expectedError);
+    await expect(checkoutPage.submitButton).toHaveText(expectedButton);
+    await expect(checkoutPage.submitButton).toBeEnabled();
+    await expect(page).toHaveURL("/checkout");
+    expect(cart.snapshot()).toEqual(originalCart);
+    expect(orderAttempts()).toBe(1);
+  });
+
+  test("checkout preserves the cart when the order request fails to connect", async ({
+    page,
+    checkoutPage,
+    prepareCheckout,
+  }) => {
+    // Arrange
+    const expectedError = "Failed to create order. Please try again.";
+    const expectedButton = "Place Order";
+    const { address, cart, orderAttempts } = await prepareCheckout();
+    const originalCart = cart.snapshot();
+    await checkoutPage.mockOrderNetworkError();
+    await checkoutPage.goto();
+    await checkoutPage.fillAddress(address);
+
+    // Act
+    await Promise.all([
+      page.waitForEvent("requestfailed", {
+        predicate: (request) => request.method() === "POST" && request.url() === apiRoute(apiEndpoints.orders),
+      }),
+      checkoutPage.submitButton.click(),
+    ]);
+
+    // Assert
+    await expect(checkoutPage.submitError).toHaveText(expectedError);
+    await expect(checkoutPage.submitButton).toHaveText(expectedButton);
+    await expect(checkoutPage.submitButton).toBeEnabled();
+    await expect(page).toHaveURL("/checkout");
+    expect(cart.snapshot()).toEqual(originalCart);
+    expect(orderAttempts()).toBe(1);
   });
 });

@@ -27,6 +27,7 @@ export default defineConfig({
     { name: "login", grep: /@login\b/ },
     { name: "products", grep: /@products\b/ },
     { name: "cart", grep: /@cart\b/ },
+    { name: "checkout", grep: /@checkout\b/ },
     { name: "errors", grep: /@errors\b/ },
   ],
 });
