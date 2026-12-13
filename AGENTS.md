@@ -20,7 +20,7 @@ Use English for identifiers, comments, test descriptions, and repository documen
 
 ## Project structure
 
-- `src/tests/` contains Playwright specs in `*.spec.ts` files.
+- `src/tests/` contains Playwright specs in `*.spec.ts` files grouped by category in `login/`, `products/`, `cart/`, and `errors/`.
 - `src/pages/` contains page objects with locators, navigation, and page-specific mock methods.
 - `src/fixtures/` contains reusable Playwright fixtures for page objects and login.
 - `src/helpers/` contains shared data helpers, including the product generator and demo user credentials.
@@ -36,7 +36,7 @@ Use English for identifiers, comments, test descriptions, and repository documen
 - Generate mock data in the spec so each test can edit it after initialization. The products spec starts with `const mockedProducts: Product[] = generateProducts(8)`.
 - Keep `page.route()` and the response payload in the relevant page object. Register the mock before the action that triggers the request. For the catalog, call `await productsPage.mockSearch(mockedProducts)` before `await productsPage.goto()`. The mock handles `GET /api/v1/products/search?page=0&size=12` and uses `API_URL` when configured. Otherwise, it matches the configured `BASE_URL` origin.
 - Keep assertions in the spec and locators in the page object. The products spec checks the visible `title`, the result count, and each product's visibility in a `for...of` loop. `productByName(name)` uses `getByTestId("product-name")` with `.filter({ hasText: name })`.
-- Use the [mock-api-errors skill](.agents/skills/mock-api-errors/SKILL.md) for mocked HTTP errors. Keep their endpoint paths in `src/helpers/apiEndpoints.ts` and add a separate test for each error in `src/tests/mock-api-errors.spec.ts`.
+- Use the [mock-api-errors skill](.agents/skills/mock-api-errors/SKILL.md) for mocked HTTP errors. Keep their endpoint paths in `src/helpers/apiEndpoints.ts` and add a separate test for each error in `src/tests/errors/mock-api-errors.spec.ts`.
 
 ## Fixtures
 
