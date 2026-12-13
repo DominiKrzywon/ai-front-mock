@@ -6,6 +6,7 @@ import type { Product } from "@typings/product";
 
 const pageSize = 12;
 const productsHarPath = fileURLToPath(new URL("../hars/network.har", import.meta.url));
+const productsMockPath = fileURLToPath(new URL("../mock/products.json", import.meta.url));
 
 function searchResponse(results: Product[]) {
   const productsByCategory = Map.groupBy(results, (product) => product.category);
@@ -36,7 +37,6 @@ export class ProductsPage extends BasePage {
   readonly emptyCategoriesMessage: Locator;
   readonly categoryItems: Locator;
   readonly countSummary: Locator;
-  readonly loadError: Locator;
   readonly retryButton: Locator;
 
   constructor(page: Page) {
@@ -52,8 +52,15 @@ export class ProductsPage extends BasePage {
     this.emptyCategoriesMessage = categoryFilter.getByText("No categories match", { exact: true });
     this.categoryItems = categoryFilter.getByRole("listitem");
     this.countSummary = page.getByTestId("products-count-summary");
-    this.loadError = page.getByRole("alert").filter({ hasText: "Error loading products" });
     this.retryButton = page.getByRole("button", { name: "Retry", exact: true });
+  }
+
+  loadError(text: string): Locator {
+    return this.page.getByRole("alert").filter({ hasText: text });
+  }
+
+  searchStatus(text: string): Locator {
+    return this.page.getByText(text, { exact: true });
   }
 
   productByName(name: string): Locator {
@@ -84,6 +91,21 @@ export class ProductsPage extends BasePage {
     });
   }
 
+  async mockSearchNetworkError(): Promise<void> {
+    await this.page.route(this.searchRoute(), (route) => {
+      if (route.request().method() !== "GET") return route.fallback();
+      return route.abort();
+    });
+  }
+
+  async mockSearchNetworkErrorThenSuccess(failedAttempts = 2): Promise<void> {
+    let attempts = 0;
+    await this.page.route(this.searchRoute(), (route) => {
+      attempts += 1;
+      return attempts <= failedAttempts ? route.abort() : route.fulfill({ path: productsMockPath });
+    });
+  }
+
   async mockProducts(products: Product[]): Promise<void> {
     await this.page.route(this.searchRoute(), (route) => route.fulfill({ json: products }));
   }
@@ -93,10 +115,9 @@ export class ProductsPage extends BasePage {
   }
 
   async mockProductsFromJson(): Promise<void> {
-    const path = fileURLToPath(new URL("../mock/products.json", import.meta.url));
     await this.page.route(this.searchRoute(), (route) => {
       if (route.request().method() !== "GET") return route.fallback();
-      return route.fulfill({ path });
+      return route.fulfill({ path: productsMockPath });
     });
   }
 

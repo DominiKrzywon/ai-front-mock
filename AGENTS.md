@@ -28,6 +28,8 @@ Use English for identifiers, comments, test descriptions, and repository documen
 
 ## Playwright test conventions
 
+- Avoid unnecessary conditionals in tests and test helpers. Prefer one explicit path per scenario.
+- Structure each test using Arrange, Act, and Assert (AAA). Declare expected UI text at the top of Arrange, then use those values in Assert.
 - Group page object fixtures under the `Pages` type. Each fixture creates its page object from Playwright's `page` and passes it to `use()`.
 - Navigate directly with a page object's `goto()` when navigation through the UI is outside the behavior under test. `ProductsPage.goto()` opens `/products` relative to the configured `baseURL`.
 - Generate mock data in the spec so each test can edit it after initialization. The products spec starts with `const mockedProducts: Product[] = generateProducts(8)`.
