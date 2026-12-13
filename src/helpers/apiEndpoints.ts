@@ -1,5 +1,6 @@
 export const apiEndpoints = {
   signIn: "/api/v1/users/signin",
+  signUp: "/api/v1/users/signup",
   productsSearch: "/api/v1/products/search",
   products: "/api/v1/products",
   productDetails: (id: number) => `/api/v1/products/${id}`,

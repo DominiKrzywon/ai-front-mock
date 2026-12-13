@@ -12,6 +12,7 @@
     "test:report": "playwright show-report",
     "prepare": "husky",
     "test:login": "playwright test --project=login",
+    "test:register": "playwright test --project=register",
     "test:products": "playwright test --project=products",
     "test:cart": "playwright test --project=cart",
     "test:checkout": "playwright test --project=checkout",

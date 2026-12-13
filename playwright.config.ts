@@ -25,6 +25,7 @@ export default defineConfig({
   },
   projects: [
     { name: "login", grep: /@login\b/ },
+    { name: "register", grep: /@register\b/ },
     { name: "products", grep: /@products\b/ },
     { name: "cart", grep: /@cart\b/ },
     { name: "checkout", grep: /@checkout\b/ },
