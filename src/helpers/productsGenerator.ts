@@ -25,7 +25,9 @@ export function generateProducts(count = 8): Product[] {
   const products: Product[] = [];
 
   for (let id = count; id >= 1; id--) {
-    products.push(generateProduct(id));
+    const product = generateProduct(id);
+    product.name = `${id}. ${product.name}`;
+    products.push(product);
   }
 
   return products;

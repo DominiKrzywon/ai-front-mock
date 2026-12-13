@@ -23,7 +23,7 @@ export class ProductDetailsPage extends BasePage {
     this.notFoundHeading = error.getByRole("heading");
     this.backToProductsLink = error.getByRole("link", { name: "Back to Products", exact: true });
     this.retryButton = error.getByRole("button", { name: "Retry", exact: true });
-    this.cartErrorToast = page.getByTestId("toast-viewport").getByTestId("toast-description");
+    this.cartErrorToast = this.toastViewport.getByTestId("toast-description");
     this.addToCartButton = main.getByTestId("add-to-cart");
     this.decreaseQuantityButton = main.getByTestId("decrease-quantity");
     this.increaseQuantityButton = main.getByTestId("increase-quantity");

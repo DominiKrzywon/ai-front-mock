@@ -8,5 +8,5 @@ export const apiEndpoints = {
   currentUser: "/api/v1/users/me",
 } as const;
 
-export const apiRoute = (endpoint: string, apiURL = process.env.API_URL): string =>
-  apiURL ? new URL(endpoint, apiURL).href : `**${endpoint}`;
+export const apiRoute = (endpoint: string): string =>
+  new URL(endpoint, process.env.API_URL || process.env.BASE_URL).href;

@@ -7,7 +7,7 @@ test.use({ skipAutoLogin: true, recordNetwork: false, trace: "off" });
 const invalidUsername = "nonexistent-login-test-user";
 const invalidPassword = "invalid-login-test-password";
 
-test.describe("Admin sign-in", () => {
+test.describe("Admin sign-in", { tag: "@login" }, () => {
   test.beforeEach(async ({ loginPage }) => {
     await loginPage.goto();
   });

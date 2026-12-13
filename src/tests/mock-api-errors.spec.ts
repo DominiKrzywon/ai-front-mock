@@ -15,7 +15,7 @@ function countFailedProductSearches(page: Page) {
   return () => count;
 }
 
-test.describe("API error mocks", () => {
+test.describe("API error mocks", { tag: "@errors" }, () => {
   test("the catalog shows an error when product search returns 404", async ({ page, productsPage }) => {
     // Arrange
     const expectedError = "Error loading products";
@@ -99,78 +99,78 @@ test.describe("API error mocks", () => {
     await expect(productsPage.loadError(hiddenError)).toBeHidden();
     await expect(productsPage.retryButton).toBeHidden();
   });
+});
 
-  test.describe("Sign-in", () => {
-    test.use({ skipAutoLogin: true });
+test.describe("Sign-in", { tag: "@errors" }, () => {
+  test.use({ skipAutoLogin: true });
 
-    test("the login form shows an error when sign-in returns 401", async ({ page, loginPage }) => {
-      // Arrange
-      const expectedError = "Invalid username/password";
-      await loginPage.mockSignInUnauthorized();
-      await loginPage.goto();
+  test("the login form shows an error when sign-in returns 401", async ({ page, loginPage }) => {
+    // Arrange
+    const expectedError = "Invalid username/password";
+    await loginPage.mockSignInUnauthorized();
+    await loginPage.goto();
 
-      // Act
-      const response = await waitForApiResponse(page, "POST", apiEndpoints.signIn, () =>
-        loginPage.login("mock-user", "mock-password")
-      );
+    // Act
+    const response = await waitForApiResponse(page, "POST", apiEndpoints.signIn, () =>
+      loginPage.login("mock-user", "mock-password")
+    );
 
-      // Assert
-      expect(response.status()).toBe(401);
-      await expect(loginPage.signInError).toHaveText(expectedError);
-      await expect(page).toHaveURL("/login");
-    });
+    // Assert
+    expect(response.status()).toBe(401);
+    await expect(loginPage.signInError).toHaveText(expectedError);
+    await expect(page).toHaveURL("/login");
+  });
+});
+
+test.describe("Product details", { tag: "@errors" }, () => {
+  const productId = 8;
+
+  test("product details show the not-found state when the product request returns 404", async ({
+    page,
+    productDetailsPage,
+  }) => {
+    // Arrange
+    const expectedHeading = "Product not found";
+    const expectedMessage = "This product does not exist or may have been removed.";
+    await productDetailsPage.mockProductNotFound(productId);
+    const productPath = apiEndpoints.productDetails(productId);
+
+    // Act
+    const response = await waitForApiResponse(page, "GET", productPath, () =>
+      productDetailsPage.gotoProduct(productId)
+    );
+
+    // Assert
+    expect(response.status()).toBe(404);
+    await expect(productDetailsPage.notFoundHeading).toBeVisible();
+    await expect(productDetailsPage.notFoundHeading).toHaveText(expectedHeading);
+    await expect(productDetailsPage.notFoundMessage(expectedMessage)).toBeVisible();
+    await expect(productDetailsPage.backToProductsLink).toBeVisible();
+    await expect(productDetailsPage.backToProductsLink).toHaveAttribute("href", "/products");
+    await expect(productDetailsPage.retryButton).toBeHidden();
   });
 
-  test.describe("Product details", () => {
-    const productId = 8;
+  test("adding an in-stock product shows an error when the cart request returns 500", async ({
+    page,
+    productDetailsPage,
+  }) => {
+    // Arrange
+    const expectedError = "Failed to update cart. Please try again.";
+    const product = generateProduct(productId, { stockQuantity: 5 });
 
-    test("product details show the not-found state when the product request returns 404", async ({
-      page,
-      productDetailsPage,
-    }) => {
-      // Arrange
-      const expectedHeading = "Product not found";
-      const expectedMessage = "This product does not exist or may have been removed.";
-      await productDetailsPage.mockProductNotFound(productId);
-      const productPath = apiEndpoints.productDetails(productId);
+    await productDetailsPage.mockProduct(product);
+    await productDetailsPage.mockAddToCartError();
+    await productDetailsPage.gotoProduct(product.id);
 
-      // Act
-      const response = await waitForApiResponse(page, "GET", productPath, () =>
-        productDetailsPage.gotoProduct(productId)
-      );
+    // Act
+    const response = await waitForApiResponse(page, "POST", apiEndpoints.cartItems, () =>
+      productDetailsPage.addToCartButton.click()
+    );
 
-      // Assert
-      expect(response.status()).toBe(404);
-      await expect(productDetailsPage.notFoundHeading).toBeVisible();
-      await expect(productDetailsPage.notFoundHeading).toHaveText(expectedHeading);
-      await expect(productDetailsPage.notFoundMessage(expectedMessage)).toBeVisible();
-      await expect(productDetailsPage.backToProductsLink).toBeVisible();
-      await expect(productDetailsPage.backToProductsLink).toHaveAttribute("href", "/products");
-      await expect(productDetailsPage.retryButton).toBeHidden();
-    });
-
-    test("adding an in-stock product shows an error when the cart request returns 500", async ({
-      page,
-      productDetailsPage,
-    }) => {
-      // Arrange
-      const expectedError = "Failed to update cart. Please try again.";
-      const product = generateProduct(productId, { stockQuantity: 5 });
-
-      await productDetailsPage.mockProduct(product);
-      await productDetailsPage.mockAddToCartError();
-      await productDetailsPage.gotoProduct(product.id);
-
-      // Act
-      const response = await waitForApiResponse(page, "POST", apiEndpoints.cartItems, () =>
-        productDetailsPage.addToCartButton.click()
-      );
-
-      // Assert
-      expect(response.status()).toBe(500);
-      await expect(productDetailsPage.cartErrorToast).toBeVisible();
-      await expect(productDetailsPage.cartErrorToast).toHaveText(expectedError);
-      await expect(productDetailsPage.title).toHaveText(product.name);
-    });
+    // Assert
+    expect(response.status()).toBe(500);
+    await expect(productDetailsPage.cartErrorToast).toBeVisible();
+    await expect(productDetailsPage.cartErrorToast).toHaveText(expectedError);
+    await expect(productDetailsPage.title).toHaveText(product.name);
   });
 });

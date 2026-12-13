@@ -8,8 +8,6 @@ export class LoginPage extends BasePage {
   readonly usernameInput: Locator;
   readonly passwordInput: Locator;
   readonly signInButton: Locator;
-  readonly forgotPasswordButton: Locator;
-  readonly registerButton: Locator;
 
   readonly usernameError: Locator;
   readonly passwordError: Locator;
@@ -22,12 +20,10 @@ export class LoginPage extends BasePage {
     this.usernameInput = this.form.getByTestId("login-username-input");
     this.passwordInput = this.form.getByTestId("login-password-input");
     this.signInButton = this.form.getByTestId("login-submit-button");
-    this.forgotPasswordButton = this.form.getByTestId("login-forgot-link");
-    this.registerButton = this.form.getByTestId("login-register-link");
 
     this.usernameError = this.form.getByTestId("login-username-error");
     this.passwordError = this.form.getByTestId("login-password-error");
-    this.signInError = page.getByTestId("toast-viewport").getByTestId("toast-description");
+    this.signInError = this.toastViewport.getByTestId("toast-description");
   }
 
   async submit(): Promise<void> {

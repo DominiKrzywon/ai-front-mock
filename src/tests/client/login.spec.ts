@@ -4,7 +4,7 @@ import { expect } from "@playwright/test";
 
 test.use({ skipAutoLogin: true, recordNetwork: false, trace: "off" });
 
-test.describe("Client sign-in", () => {
+test.describe("Client sign-in", { tag: "@login" }, () => {
   test("valid client credentials open the client dashboard", async ({ page, loginPage, dashboardPage }) => {
     await loginPage.goto();
     await loginPage.login(demoClientUser.username, demoClientUser.password);

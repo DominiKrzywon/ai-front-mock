@@ -9,3 +9,6 @@ test-results/
 
 #HAR files
 ./src/hars
+# Local diagnostic logs
+/debug.log
+/.playwright-mcp/*.log

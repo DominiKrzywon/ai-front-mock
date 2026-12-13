@@ -8,14 +8,21 @@ const { BASE_URL: baseURL, API_URL: apiURL } = process.env;
 export default defineConfig({
   testDir: "./src/tests",
   outputDir: "./test-results",
+  preserveOutput: "failures-only",
   fullyParallel: true,
   retries: 0,
-  workers: 1,
+  workers: 2,
   reporter: "html",
   ...(apiURL && { metadata: { apiURL } }),
   use: {
     ...(baseURL && { baseURL }),
-    trace: "on-first-retry",
+    ...devices["Desktop Chrome"],
+    trace: "retain-on-failure",
   },
-  projects: [{ name: "mockingTests", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    { name: "login", grep: /@login\b/ },
+    { name: "products", grep: /@products\b/ },
+    { name: "cart", grep: /@cart\b/ },
+    { name: "errors", grep: /@errors\b/ },
+  ],
 });

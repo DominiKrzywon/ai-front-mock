@@ -81,10 +81,7 @@ export class CartPage extends BasePage {
     await this.buttons.clear.click();
   }
 
-  async mockCart(
-    products: readonly Pick<Product, "id" | "price">[],
-    username = demoClientUser.username
-  ): Promise<void> {
+  async mockCart(products: readonly Pick<Product, "id" | "price">[]): Promise<void> {
     const quantities = new Map<number, number>();
     const pricesInCents = new Map(products.map(({ id, price }) => [id, Math.round(price * 100)]));
 
@@ -95,7 +92,7 @@ export class CartPage extends BasePage {
         (total, { productId, quantity }) => total + (pricesInCents.get(productId) ?? 0) * quantity,
         0
       );
-      return { username, items, totalPrice: totalCents / 100, totalItems };
+      return { username: demoClientUser.username, items, totalPrice: totalCents / 100, totalItems };
     };
 
     await this.page.route(apiRoute(apiEndpoints.cart), (route) => {

@@ -4,7 +4,7 @@ import type { ProductsPage } from "@pages/productsPage";
 import { expect } from "@playwright/test";
 import type { Product } from "@typings/product";
 
-test.describe("Products catalog", () => {
+test.describe("Products catalog", { tag: "@products" }, () => {
   test("Products page is visible and data are from real page", async ({ productsPage }) => {
     const expectedProductsCountMessage = "8 products match";
     await productsPage.goto();
@@ -15,18 +15,39 @@ test.describe("Products catalog", () => {
   });
 
   test("the products page displays the search results recorded in HAR", async ({ productsPage }) => {
+    const expectedNames = [
+      "Sony WH-1000XM4",
+      "Apple Watch Series 7",
+      "Clean Code",
+      "Ninja Foodi 9-in-1",
+      "PlayStation 5",
+      "MacBook Pro 14",
+      "Samsung Galaxy S21",
+      "iPhone 13 Pro",
+    ];
     await productsPage.mockProductsFromHar();
     await productsPage.goto();
 
     await expect(productsPage.title).toBeVisible();
+    await expect(productsPage.productNames).toHaveText(expectedNames);
   });
 
   test("the products page displays the search results mocked from JSON", async ({ productsPage }) => {
+    const expectedNames = [
+      "Sony JP-HWDP-100%",
+      "Sony JP-HWDP-100%",
+      "Clean Code",
+      "Ninja Foodi 9-in-1",
+      "PlayStation 5",
+      "MacBook Pro 14",
+      "Samsung Galaxy S21",
+      "iPhone 13 Pro",
+    ];
     await productsPage.mockProductsFromJson();
     await productsPage.goto();
 
     await expect(productsPage.title).toBeVisible();
-    await expect(productsPage.productNames).toHaveCount(8);
+    await expect(productsPage.productNames).toHaveText(expectedNames);
     await expect(productsPage.countSummary).toContainText("8 products match");
   });
 
@@ -37,66 +58,10 @@ test.describe("Products catalog", () => {
     await productsPage.goto();
 
     await expect(productsPage.title).toBeVisible();
-    await expect(productsPage.productNames).toHaveCount(mockedProducts.length);
+    await expect(productsPage.productNames).toHaveCount(8);
     for (const product of mockedProducts) {
       await expect(productsPage.productByName(product.name)).toBeVisible();
     }
-  });
-
-  test.describe("Product search", () => {
-    const deskLamp = generateProduct(1, {
-      name: "Compact Desk Lamp",
-      description: "Includes an adjustable brass arm.",
-    });
-    const floorLamp = generateProduct(2, { name: "Arc Floor Lamp", description: "Includes a linen shade." });
-    const products = [deskLamp, floorLamp];
-    const productNames = products.map((product) => product.name);
-
-    async function openCatalog(productsPage: ProductsPage, results: [string, Product[]][]) {
-      await productsPage.mockSearch(products, new Map(results));
-      await productsPage.goto();
-      await expect(productsPage.productNames).toHaveText(productNames);
-    }
-
-    test("the catalog shows one result when searching by exact name", async ({ productsPage }) => {
-      await openCatalog(productsPage, [[deskLamp.name, [deskLamp]]]);
-      await productsPage.searchInput.fill(deskLamp.name);
-      await expect(productsPage.productNames).toHaveText([deskLamp.name]);
-    });
-
-    test("the catalog shows one result when searching by description phrase", async ({ productsPage }) => {
-      const phrase = "adjustable brass arm";
-      await openCatalog(productsPage, [[phrase, [deskLamp]]]);
-      await productsPage.searchInput.fill(phrase);
-      await expect(productsPage.productNames).toHaveText([deskLamp.name]);
-    });
-
-    test("replacing the search term displays the new match", async ({ productsPage }) => {
-      await openCatalog(productsPage, [
-        [deskLamp.name, [deskLamp]],
-        [floorLamp.name, [floorLamp]],
-      ]);
-      await productsPage.searchInput.fill(deskLamp.name);
-      await expect(productsPage.productNames).toHaveText([deskLamp.name]);
-      await productsPage.searchInput.fill(floorLamp.name);
-      await expect(productsPage.productNames).toHaveText([floorLamp.name]);
-    });
-
-    test("clearing a search with no results restores the catalog", async ({ productsPage }) => {
-      const missingProduct = "Ceramic Mixing Bowl";
-      await openCatalog(productsPage, [[missingProduct, []]]);
-      await productsPage.searchInput.fill(missingProduct);
-      await expect(productsPage.emptyState).toBeVisible();
-      await expect(productsPage.productNames).toHaveCount(0);
-      await expect(productsPage.clearSearchButton).toBeVisible();
-
-      await productsPage.clearSearchButton.click();
-
-      await expect(productsPage.searchInput).toHaveValue("");
-      await expect(productsPage.clearSearchButton).toBeHidden();
-      await expect(productsPage.emptyState).toBeHidden();
-      await expect(productsPage.productNames).toHaveText(productNames);
-    });
   });
 
   test("does the catalog show an empty state when search returns no products?", async ({ productsPage }) => {
@@ -141,5 +106,61 @@ test.describe("Products catalog", () => {
     await expect(outOfStockButton).toBeDisabled();
     await expect(inStockButton).toBeVisible();
     await expect(inStockButton).toBeEnabled();
+  });
+});
+
+test.describe("Product search", { tag: "@products" }, () => {
+  const deskLamp = generateProduct(1, {
+    name: "Compact Desk Lamp",
+    description: "Includes an adjustable brass arm.",
+  });
+  const floorLamp = generateProduct(2, { name: "Arc Floor Lamp", description: "Includes a linen shade." });
+  const products = [deskLamp, floorLamp];
+  const productNames = products.map((product) => product.name);
+
+  async function openCatalog(productsPage: ProductsPage, results: [string, Product[]][]) {
+    await productsPage.mockSearch(products, new Map(results));
+    await productsPage.goto();
+    await expect(productsPage.productNames).toHaveText(productNames);
+  }
+
+  test("the catalog shows one result when searching by exact name", async ({ productsPage }) => {
+    await openCatalog(productsPage, [[deskLamp.name, [deskLamp]]]);
+    await productsPage.searchInput.fill(deskLamp.name);
+    await expect(productsPage.productNames).toHaveText([deskLamp.name]);
+  });
+
+  test("the catalog shows one result when searching by description phrase", async ({ productsPage }) => {
+    const phrase = "adjustable brass arm";
+    await openCatalog(productsPage, [[phrase, [deskLamp]]]);
+    await productsPage.searchInput.fill(phrase);
+    await expect(productsPage.productNames).toHaveText([deskLamp.name]);
+  });
+
+  test("replacing the search term displays the new match", async ({ productsPage }) => {
+    await openCatalog(productsPage, [
+      [deskLamp.name, [deskLamp]],
+      [floorLamp.name, [floorLamp]],
+    ]);
+    await productsPage.searchInput.fill(deskLamp.name);
+    await expect(productsPage.productNames).toHaveText([deskLamp.name]);
+    await productsPage.searchInput.fill(floorLamp.name);
+    await expect(productsPage.productNames).toHaveText([floorLamp.name]);
+  });
+
+  test("clearing a search with no results restores the catalog", async ({ productsPage }) => {
+    const missingProduct = "Ceramic Mixing Bowl";
+    await openCatalog(productsPage, [[missingProduct, []]]);
+    await productsPage.searchInput.fill(missingProduct);
+    await expect(productsPage.emptyState).toBeVisible();
+    await expect(productsPage.productNames).toHaveCount(0);
+    await expect(productsPage.clearSearchButton).toBeVisible();
+
+    await productsPage.clearSearchButton.click();
+
+    await expect(productsPage.searchInput).toHaveValue("");
+    await expect(productsPage.clearSearchButton).toBeHidden();
+    await expect(productsPage.emptyState).toBeHidden();
+    await expect(productsPage.productNames).toHaveText(productNames);
   });
 });

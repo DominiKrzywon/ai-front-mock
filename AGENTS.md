@@ -11,10 +11,10 @@ Use English for identifiers, comments, test descriptions, and repository documen
 ## Environment and dependencies
 
 - **Node.js 26.14.0 and npm 11.21.3** are specified in `.nvmrc` and `package.json`. Run `npm ci` to install dependencies from `package-lock.json`.
-- **Playwright Test (`@playwright/test`)** runs browser tests in Chromium. `playwright.config.ts` defines the `mockingTests` project and HTML reporter. The lockfile determines which version `npm ci` installs.
+- **Playwright Test (`@playwright/test`)** runs browser tests in Chromium. `playwright.config.ts` defines the tagged `login`, `products`, `cart`, and `errors` projects (two workers, run individually with `npm run test:<project>`) and HTML reporter. The lockfile determines which version `npm ci` installs.
 - **TypeScript (`typescript`, `@types/node`)** provides strict type checking. The project uses ESM. Compiler settings and import aliases are defined in `tsconfig.json`.
 - **Faker (`@faker-js/faker`)** generates product data in `src/helpers/productsGenerator.ts`. A new product uses the same ISO timestamp for `createdAt` and `updatedAt`.
-- **dotenv** loads `config/.env.local` from the Playwright configuration. Use `config/.env.local.dist` as a template for `BASE_URL`, `API_URL`, `DEMO_USER_CLIENT_USERNAME`, and `DEMO_USER_CLIENT_PASSWORD`. Store local values in the Git-ignored `config/.env.local`.
+- **dotenv** loads `config/.env.local` from the Playwright configuration. Use `config/.env.local.dist` as a template for `BASE_URL`, `API_URL`, `DEMO_USER_CLIENT_USERNAME`, `DEMO_USER_CLIENT_PASSWORD`, `DEMO_USER_ADMIN_USERNAME`, and `DEMO_USER_ADMIN_PASSWORD`. Store local values in the Git-ignored `config/.env.local`.
 - **Biome (`@biomejs/biome`)** handles linting, formatting, and import organization. Its settings are in `biome.json`.
 - **Husky and lint-staged** run the pre-commit checks. The hook formats staged files, runs Playwright tests, and checks TypeScript types.
 
@@ -34,7 +34,7 @@ Use English for identifiers, comments, test descriptions, and repository documen
 - Group page object fixtures under the `Pages` type. Each fixture creates its page object from Playwright's `page` and passes it to `use()`.
 - Navigate directly with a page object's `goto()` when navigation through the UI is outside the behavior under test. `ProductsPage.goto()` opens `/products` relative to the configured `baseURL`.
 - Generate mock data in the spec so each test can edit it after initialization. The products spec starts with `const mockedProducts: Product[] = generateProducts(8)`.
-- Keep `page.route()` and the response payload in the relevant page object. Register the mock before the action that triggers the request. For the catalog, call `await productsPage.mockSearch(mockedProducts)` before `await productsPage.goto()`. The mock handles `GET /api/v1/products/search?page=0&size=12` and uses `API_URL` when configured. Otherwise, it matches the current page's origin or Playwright's `baseURL` before navigation.
+- Keep `page.route()` and the response payload in the relevant page object. Register the mock before the action that triggers the request. For the catalog, call `await productsPage.mockSearch(mockedProducts)` before `await productsPage.goto()`. The mock handles `GET /api/v1/products/search?page=0&size=12` and uses `API_URL` when configured. Otherwise, it matches the configured `BASE_URL` origin.
 - Keep assertions in the spec and locators in the page object. The products spec checks the visible `title`, the result count, and each product's visibility in a `for...of` loop. `productByName(name)` uses `getByTestId("product-name")` with `.filter({ hasText: name })`.
 - Use the [mock-api-errors skill](.agents/skills/mock-api-errors/SKILL.md) for mocked HTTP errors. Keep their endpoint paths in `src/helpers/apiEndpoints.ts` and add a separate test for each error in `src/tests/mock-api-errors.spec.ts`.
 

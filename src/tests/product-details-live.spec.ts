@@ -5,7 +5,7 @@ import { expect } from "@playwright/test";
 
 test.use({ recordNetwork: false });
 
-test.describe("Live product details", () => {
+test.describe("Live product details", { tag: "@products" }, () => {
   test("a product with zero stock cannot be added to the cart", async ({ page, productDetailsPage }) => {
     const expectedStockLabel = "Out of stock";
     const productId = 8;

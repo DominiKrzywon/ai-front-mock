@@ -79,8 +79,8 @@ export class ProductsPage extends BasePage {
     return this.page.getByTestId("product-item").filter({ has: this.productByName(name) });
   }
 
-  private searchRoute(apiURL?: string, query = `page=0&size=${pageSize}`): string {
-    return apiRoute(`${apiEndpoints.productsSearch}?${query}`, apiURL);
+  private searchRoute(query = `page=0&size=${pageSize}`): string {
+    return apiRoute(`${apiEndpoints.productsSearch}?${query}`);
   }
 
   async mockSearchError(status: 404 | 500): Promise<void> {
@@ -101,13 +101,10 @@ export class ProductsPage extends BasePage {
   async mockSearchNetworkErrorThenSuccess(failedAttempts = 2): Promise<void> {
     let attempts = 0;
     await this.page.route(this.searchRoute(), (route) => {
+      if (route.request().method() !== "GET") return route.fallback();
       attempts += 1;
       return attempts <= failedAttempts ? route.abort() : route.fulfill({ path: productsMockPath });
     });
-  }
-
-  async mockProducts(products: Product[]): Promise<void> {
-    await this.page.route(this.searchRoute(), (route) => route.fulfill({ json: products }));
   }
 
   async mockProductsFromHar(): Promise<void> {
@@ -121,12 +118,8 @@ export class ProductsPage extends BasePage {
     });
   }
 
-  async mockSearch(
-    products: Product[],
-    resultsByQuery?: ReadonlyMap<string, Product[]>,
-    apiURL?: string
-  ): Promise<void> {
-    const searchRoute = this.searchRoute(apiURL, resultsByQuery ? "**" : undefined);
+  async mockSearch(products: Product[], resultsByQuery?: ReadonlyMap<string, Product[]>): Promise<void> {
+    const searchRoute = this.searchRoute(resultsByQuery ? "**" : undefined);
     await this.page.route(searchRoute, (route) => {
       if (route.request().method() !== "GET") return route.fallback();
 

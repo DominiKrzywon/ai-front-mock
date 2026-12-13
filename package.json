@@ -10,7 +10,11 @@
     "test:ui": "playwright test --ui",
     "test:headed": "playwright test --headed",
     "test:report": "playwright show-report",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test:login": "playwright test --project=login",
+    "test:products": "playwright test --project=products",
+    "test:cart": "playwright test --project=cart",
+    "test:errors": "playwright test --project=errors"
   },
   "license": "ISC",
   "type": "module",
