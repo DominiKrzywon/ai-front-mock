@@ -13,7 +13,7 @@ export default defineConfig({
   fullyParallel: true,
   retries: 0,
   workers: 2,
-  reporter: "html",
+  reporter: process.env.CI ? "blob" : "html",
   ...(apiURL && { metadata: { apiURL } }),
   use: {
     ...(baseURL && { baseURL }),

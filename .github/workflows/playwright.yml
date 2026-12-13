@@ -14,8 +14,8 @@ jobs:
     name: Quality gates
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -27,12 +27,16 @@ jobs:
         run: npm run typecheck
 
   test:
-    name: Playwright tests
+    name: Playwright tests (shard ${{ matrix.shard }})
     needs: quality-gates
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [ 1, 2, 3, 4 ]
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -48,10 +52,39 @@ jobs:
           DEMO_USER_CLIENT_PASSWORD: ${{ secrets.DEMO_USER_CLIENT_PASSWORD }}
           DEMO_USER_ADMIN_USERNAME: ${{ secrets.DEMO_USER_ADMIN_USERNAME }}
           DEMO_USER_ADMIN_PASSWORD: ${{ secrets.DEMO_USER_ADMIN_PASSWORD }}
-        run: npm test
+        run: npm test -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+      - name: Upload shard report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: blob-report-${{ matrix.shard }}
+          path: blob-report/
+          retention-days: 1
+          if-no-files-found: error
+
+  merge-reports:
+    name: Merge Playwright reports
+    needs: test
+    if: ${{ !cancelled() && needs.test.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Download shard reports
+        uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: blob-report-*
+          path: all-blob-reports
+          merge-multiple: true
+      - name: Merge reports
+        run: npx playwright merge-reports --reporter=html ./all-blob-reports
       - name: Upload Playwright report
-        uses: actions/upload-artifact@v5
-        if: always()
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: playwright-report
           path: playwright-report/

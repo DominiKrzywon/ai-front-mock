@@ -11,7 +11,7 @@ Use English for identifiers, comments, test descriptions, and repository documen
 ## Environment and dependencies
 
 - **Node.js 26.14.0 and npm 11.21.3** are specified in `.nvmrc` and `package.json`. Run `npm ci` to install dependencies from `package-lock.json`.
-- **Playwright Test (`@playwright/test`)** runs browser tests in Chromium. `playwright.config.ts` defines the tagged `login`, `products`, `cart`, and `errors` projects (two workers, run individually with `npm run test:<project>`) and HTML reporter. The lockfile determines which version `npm ci` installs.
+- **Playwright Test (`@playwright/test`)** runs browser tests in Chromium. `playwright.config.ts` defines the tagged `login`, `products`, `cart`, and `errors` projects (two workers, run individually with `npm run test:<project>`) and selects the blob reporter on CI and the HTML reporter locally. The lockfile determines which version `npm ci` installs.
 - **TypeScript (`typescript`, `@types/node`)** provides strict type checking. The project uses ESM. Compiler settings and import aliases are defined in `tsconfig.json`.
 - **Faker (`@faker-js/faker`)** generates product data in `src/helpers/productsGenerator.ts`. A new product uses the same ISO timestamp for `createdAt` and `updatedAt`.
 - **dotenv** loads `config/.env.local` from the Playwright configuration. Use `config/.env.local.dist` as a template for `BASE_URL`, `API_URL`, `DEMO_USER_CLIENT_USERNAME`, `DEMO_USER_CLIENT_PASSWORD`, `DEMO_USER_ADMIN_USERNAME`, and `DEMO_USER_ADMIN_PASSWORD`. Store local values in the Git-ignored `config/.env.local`.
@@ -60,4 +60,4 @@ Review the project hooks in Codex under Settings > Hooks. The Stop hook runs `np
 | `npm run test:ui`                 | Open Playwright in interactive mode               |
 | `npm run test:report`             | Open the HTML report                              |
 
-GitHub Actions runs Biome and TypeScript checks before running the Chromium tests. The workflow is defined in `.github/workflows/playwright.yml`.
+The manual GitHub Actions workflow in `.github/workflows/playwright.yml` runs Biome and TypeScript checks, splits the tests across four runners (one shard per runner), and merges their blob reports into one HTML report. Each runner creates its own authentication files. To run one shard locally, use `npm test -- --shard=1/4`, replacing 1 with the desired shard number (1 through 4). Run them sequentially in a shared checkout because they use the same output paths.
