@@ -40,7 +40,7 @@ Use English for identifiers, comments, test descriptions, and repository documen
 
 ## Fixtures
 
-Import `test` from `@fixtures/loginFixture` and `expect` from `@playwright/test`. The automatic `loginViaApi` fixture signs in as the default demo client and seeds browser storage before the first navigation. Add `test.use({ skipAutoLogin: true })` at the top level of a spec to turn off automatic login for the file. Use the [api-login skill](.agents/skills/api-login/SKILL.md) when adding authenticated tests or roles or signing in through Playwright MCP.
+Import `test` from `@fixtures/loginFixture` and `expect` from `@playwright/test`. Global setup refreshes `playwright/.auth/client.json` and `playwright/.auth/admin.json` through the API before each run. Tests load the client state by default. Use `test.use({ role: UserRole.ADMIN })` for admin tests or `test.use({ storageState: { cookies: [], origins: [] } })` to start signed out. Use the [api-login skill](.agents/skills/api-login/SKILL.md) when adding authenticated tests or roles or signing in through Playwright MCP.
 
 Use the [api-login-admin skill](.agents/skills/api-login-admin/SKILL.md) when an administrative scenario, a user role change, or a Playwright MCP session requires the demo administrator account.
 

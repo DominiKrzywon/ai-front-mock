@@ -2,7 +2,7 @@ import { test } from "@fixtures/loginFixture";
 import { demoAdminUser } from "@helpers/users";
 import { expect } from "@playwright/test";
 
-test.use({ skipAutoLogin: true, recordNetwork: false, trace: "off" });
+test.use({ storageState: { cookies: [], origins: [] }, recordNetwork: false, trace: "off" });
 
 const invalidUsername = "nonexistent-login-test-user";
 const invalidPassword = "invalid-login-test-password";

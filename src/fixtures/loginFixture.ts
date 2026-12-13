@@ -1,12 +1,11 @@
 import { test as base } from "@fixtures/harFixture";
-import { seedAuthSession, signInViaApi } from "@helpers/auth";
-import { demoClientUser } from "@helpers/users";
+import { authStatePath } from "@helpers/auth";
 import { CartPage } from "@pages/cartPage";
 import { DashboardPage } from "@pages/dashboardPage";
 import { LoginPage } from "@pages/loginPage";
 import { ProductDetailsPage } from "@pages/productDetailsPage";
 import { ProductsPage } from "@pages/productsPage";
-import type { AuthSession } from "@typings/authSession";
+import { UserRole } from "../enums/userRole";
 
 type Pages = {
   cartPage: CartPage;
@@ -16,12 +15,7 @@ type Pages = {
   productsPage: ProductsPage;
 };
 
-type LoginFixtures = {
-  loginViaApi: AuthSession | null;
-  skipAutoLogin: boolean;
-};
-
-export const test = base.extend<Pages & LoginFixtures>({
+export const test = base.extend<Pages & { role: UserRole }>({
   cartPage: async ({ page }, use) => {
     await use(new CartPage(page));
   },
@@ -37,16 +31,8 @@ export const test = base.extend<Pages & LoginFixtures>({
   productsPage: async ({ page }, use) => {
     await use(new ProductsPage(page));
   },
-  skipAutoLogin: [false, { option: true }],
-  loginViaApi: [
-    async ({ baseURL, context, skipAutoLogin }, use) => {
-      if (skipAutoLogin) return use(null);
-      if (!baseURL) throw new Error("Set BASE_URL to initialize the browser session for API login.");
-
-      const session = await signInViaApi(context.request, demoClientUser);
-      await seedAuthSession(context, baseURL, session);
-      await use(session);
-    },
-    { auto: true },
-  ],
+  role: [UserRole.CLIENT, { option: true }],
+  storageState: async ({ role }, use) => {
+    await use(authStatePath(role));
+  },
 });

@@ -7,6 +7,7 @@ const { BASE_URL: baseURL, API_URL: apiURL } = process.env;
 
 export default defineConfig({
   testDir: "./src/tests",
+  globalSetup: "./src/globalSetup.ts",
   outputDir: "./test-results",
   preserveOutput: "failures-only",
   fullyParallel: true,
@@ -17,6 +18,7 @@ export default defineConfig({
   use: {
     ...(baseURL && { baseURL }),
     ...devices["Desktop Chrome"],
+    channel: "chrome",
     trace: "retain-on-failure",
   },
   projects: [

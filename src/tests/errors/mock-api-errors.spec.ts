@@ -102,7 +102,7 @@ test.describe("API error mocks", { tag: "@errors" }, () => {
 });
 
 test.describe("Sign-in", { tag: "@errors" }, () => {
-  test.use({ skipAutoLogin: true });
+  test.use({ storageState: { cookies: [], origins: [] } });
 
   test("the login form shows an error when sign-in returns 401", async ({ page, loginPage }) => {
     // Arrange
