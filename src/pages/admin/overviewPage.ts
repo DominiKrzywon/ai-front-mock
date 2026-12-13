@@ -1,11 +1,5 @@
-import { apiEndpoints, apiRoute } from "@helpers/apiEndpoints";
-import { firstPage } from "@helpers/pagination";
 import { BasePage } from "@pages/basePage";
 import type { Locator, Page } from "@playwright/test";
-import type { Order } from "@typings/checkout";
-import type { Product } from "@typings/product";
-
-const pageSize = 50;
 
 export class AdminOverviewPage extends BasePage {
   readonly title: Locator;
@@ -43,18 +37,6 @@ export class AdminOverviewPage extends BasePage {
 
   recentOrderStatus(id: number): Locator {
     return this.recentOrders.getByTestId(`admin-dashboard-order-status-${id}`);
-  }
-
-  async mockOverview(products: Product[], orders: Order[]): Promise<void> {
-    await this.page.route(apiRoute(apiEndpoints.products), (route) => {
-      if (route.request().method() !== "GET") return route.fallback();
-      return route.fulfill({ json: products });
-    });
-
-    await this.page.route(apiRoute(`${apiEndpoints.adminOrders}?page=0&size=${pageSize}`), (route) => {
-      if (route.request().method() !== "GET") return route.fallback();
-      return route.fulfill({ json: firstPage(orders, pageSize) });
-    });
   }
 
   private metricCard(name: string): Locator {

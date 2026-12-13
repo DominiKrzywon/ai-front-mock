@@ -1,19 +1,10 @@
+import { adjustmentMovement, initialMovement, inventoryItem } from "@data/inventory";
 import { test } from "@fixtures/adminFixture";
 import { apiEndpoints } from "@helpers/apiEndpoints";
 import { waitForApiResponse } from "@helpers/waitForApiResponse";
+import { mockInventory } from "@mock/admin/inventoryMock";
 import { expect } from "@playwright/test";
-import type { InventoryItem, InventoryMovement } from "@typings/admin";
-import { InventoryMovementType } from "../../enums/inventoryMovementType";
-import { ProductCategory } from "../../enums/productCategory";
-import { StockStatus } from "../../enums/stockStatus";
 
-const initialDate = "2026-01-02T03:04:05Z";
-const product = {
-  productId: 9001,
-  name: "Mock cable",
-  category: ProductCategory.ELECTRONICS,
-  lastChangedAt: initialDate,
-};
 const requestIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 test.describe("Admin inventory", { tag: "@admin" }, () => {
@@ -24,23 +15,12 @@ test.describe("Admin inventory", { tag: "@admin" }, () => {
     const expectedMovementType = /admin adjustment/i;
     const reason = "Mock recount";
     const delta = 5;
-    const item: InventoryItem = {
-      ...product,
-      availableQuantity: 3,
-      stockStatus: StockStatus.LOW_STOCK,
-    };
-    const movement = {
-      id: 901,
-      productId: item.productId,
-      orderId: null,
-      type: InventoryMovementType.ADMIN_ADJUSTMENT,
-      actor: "mock-admin",
-      createdAt: "2026-01-02T04:04:05Z",
-    };
-    const adjustmentAttempts = await adminInventoryPage.mockInventory(item, [], {
+    const item = inventoryItem(3, "LOW_STOCK");
+    const movement = adjustmentMovement(item.productId);
+    const adjustmentAttempts = await mockInventory(page, item, [], {
       status: 201,
       movement,
-      stockStatus: StockStatus.IN_STOCK,
+      stockStatus: "IN_STOCK",
     });
     await adminInventoryPage.goto();
     await adminInventoryPage.links.product(item.productId).click();
@@ -78,24 +58,9 @@ test.describe("Admin inventory", { tag: "@admin" }, () => {
       "This adjustment conflicts with the current inventory state. Review the quantity and retry the same adjustment if it is still valid.";
     const delta = -9;
     const reason = "Mock excessive adjustment";
-    const item: InventoryItem = {
-      ...product,
-      availableQuantity: 8,
-      stockStatus: StockStatus.IN_STOCK,
-    };
-    const originalMovement: InventoryMovement = {
-      id: 901,
-      productId: item.productId,
-      orderId: null,
-      type: InventoryMovementType.INITIAL_STOCK,
-      delta: item.availableQuantity,
-      quantityAfter: item.availableQuantity,
-      actor: "mock-admin",
-      reason: "Set opening stock",
-      requestId: null,
-      createdAt: initialDate,
-    };
-    const adjustmentAttempts = await adminInventoryPage.mockInventory(item, [originalMovement], {
+    const item = inventoryItem(8, "IN_STOCK");
+    const originalMovement = initialMovement(item);
+    const adjustmentAttempts = await mockInventory(page, item, [originalMovement], {
       status: 409,
       message: "Adjustment would make stock negative",
     });

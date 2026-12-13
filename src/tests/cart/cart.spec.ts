@@ -2,13 +2,14 @@ import { test } from "@fixtures/loginFixture";
 import { apiEndpoints } from "@helpers/apiEndpoints";
 import { generateProduct } from "@helpers/productsGenerator";
 import { waitForApiResponse } from "@helpers/waitForApiResponse";
+import { mockCart } from "@mock/cartMock";
 import { expect } from "@playwright/test";
 
 test.describe("Cart workflows", { tag: "@cart" }, () => {
-  test("an empty cart offers links back to the catalog", async ({ cartPage }) => {
+  test("an empty cart offers links back to the catalog", async ({ page, cartPage }) => {
     const expectedTitle = "Your Cart";
     const expectedMessage = "Your cart is empty";
-    await cartPage.mockCart([]);
+    await mockCart(page, []);
 
     await cartPage.goto();
 
@@ -32,7 +33,7 @@ test.describe("Cart workflows", { tag: "@cart" }, () => {
     const product = generateProduct(8, { name: expectedProductName, price: 24.5, stockQuantity: 5 });
     const expectedItem = { productId: product.id, quantity: 1 };
     const expectedCart = { items: [expectedItem], totalItems: 1, totalPrice: 24.5 };
-    await cartPage.mockCart([product]);
+    await mockCart(page, [product]);
     await productDetailsPage.mockProduct(product);
     await productDetailsPage.gotoProduct(product.id);
 
@@ -63,7 +64,7 @@ test.describe("Cart workflows", { tag: "@cart" }, () => {
     const product = generateProduct(8, { name: expectedProductName, price: 24.5, stockQuantity: 5 });
     const expectedUpdate = { quantity: 2 };
     const expectedCart = { items: [{ productId: product.id, ...expectedUpdate }], totalItems: 2, totalPrice: 49 };
-    await cartPage.mockCart([product]);
+    await mockCart(page, [product]);
     await productDetailsPage.mockProduct(product);
     await productDetailsPage.gotoProduct(product.id);
     await waitForApiResponse(page, "POST", apiEndpoints.cartItems, () => productDetailsPage.addToCartButton.click());
@@ -97,7 +98,7 @@ test.describe("Cart workflows", { tag: "@cart" }, () => {
   }) => {
     const expectedCart = { items: [], totalItems: 0, totalPrice: 0 };
     const product = generateProduct(8, { stockQuantity: 5 });
-    await cartPage.mockCart([product]);
+    await mockCart(page, [product]);
     await productDetailsPage.mockProduct(product);
     await productDetailsPage.gotoProduct(product.id);
     await waitForApiResponse(page, "POST", apiEndpoints.cartItems, () => productDetailsPage.addToCartButton.click());
@@ -127,7 +128,7 @@ test.describe("Cart workflows", { tag: "@cart" }, () => {
     const remainingProduct = generateProduct(7, { name: expectedProductName, price: 18.25, stockQuantity: 5 });
     const products = [removedProduct, remainingProduct];
     const expectedCart = { items: [{ productId: remainingProduct.id, quantity: 1 }], totalItems: 1, totalPrice: 18.25 };
-    await cartPage.mockCart(products);
+    await mockCart(page, products);
     for (const product of products) {
       await productDetailsPage.mockProduct(product);
       await productDetailsPage.gotoProduct(product.id);
@@ -153,7 +154,7 @@ test.describe("Cart workflows", { tag: "@cart" }, () => {
     const expectedConfirmation = "Are you sure you want to clear your cart?";
     const expectedCart = { items: [], totalItems: 0, totalPrice: 0 };
     const products = [generateProduct(8, { stockQuantity: 5 }), generateProduct(7, { stockQuantity: 5 })];
-    await cartPage.mockCart(products);
+    await mockCart(page, products);
     for (const product of products) {
       await productDetailsPage.mockProduct(product);
       await productDetailsPage.gotoProduct(product.id);

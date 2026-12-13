@@ -15,6 +15,8 @@
     "moduleDetection": "force",
     "skipLibCheck": true,
     "paths": {
+      "@data/*": ["./src/data/*"],
+      "@mock/*": ["./src/mock/*"],
       "@fixtures/*": ["./src/fixtures/*"],
       "@helpers/*": ["./src/helpers/*"],
       "@pages/*": ["./src/pages/*"],

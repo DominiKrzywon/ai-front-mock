@@ -1,6 +1,8 @@
 import { test } from "@fixtures/checkoutFixture";
-import { apiEndpoints, apiRoute } from "@helpers/apiEndpoints";
+import { apiEndpoints } from "@helpers/apiEndpoints";
+import { isOrderSubmission } from "@helpers/apiRequests";
 import { waitForApiResponse } from "@helpers/waitForApiResponse";
+import { mockOrderSuccess } from "@mock/checkoutMock";
 import { expect } from "@playwright/test";
 import { CheckoutField } from "../../enums/checkoutField";
 
@@ -21,7 +23,7 @@ test.describe("Checkout", { tag: "@checkout" }, () => {
     const expectedEmptyMessage = "Your cart is empty";
     const { address, product, orderId, orderAttempts, createOrder } = await prepareCheckout();
     const expectedPaymentTitle = `Pay for order #${orderId}`;
-    await checkoutPage.mockOrderSuccess(createOrder);
+    await mockOrderSuccess(page, createOrder);
     await checkoutPage.goto();
 
     // Act
@@ -112,7 +114,7 @@ test.describe("Checkout", { tag: "@checkout" }, () => {
     const orderResponse = Promise.withResolvers<void>();
     const { address, orderId, orderAttempts, createOrder } = await prepareCheckout();
     const expectedPaymentTitle = `Pay for order #${orderId}`;
-    await checkoutPage.mockOrderSuccess(async (shippingAddress) => {
+    await mockOrderSuccess(page, async (shippingAddress) => {
       await orderResponse.promise;
       return createOrder(shippingAddress);
     });
@@ -121,12 +123,7 @@ test.describe("Checkout", { tag: "@checkout" }, () => {
 
     // Act and assert
     try {
-      await Promise.all([
-        page.waitForRequest(
-          (request) => request.method() === "POST" && request.url() === apiRoute(apiEndpoints.orders)
-        ),
-        checkoutPage.submitButton.click(),
-      ]);
+      await Promise.all([page.waitForRequest(isOrderSubmission), checkoutPage.submitButton.click()]);
       await expect(checkoutPage.submitButton).toHaveText(expectedPendingText);
       await expect(checkoutPage.submitButton).toBeDisabled();
     } finally {

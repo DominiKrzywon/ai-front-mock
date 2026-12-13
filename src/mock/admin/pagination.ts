@@ -1,6 +1,4 @@
-import type { AdminPageResult } from "@typings/admin";
-
-export function firstPage<T>(items: readonly T[], pageSize: number): AdminPageResult<T> {
+export function firstPage<T>(items: readonly T[], pageSize: number) {
   return {
     content: items.slice(0, pageSize),
     pageNumber: 0,

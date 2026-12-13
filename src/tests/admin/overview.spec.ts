@@ -1,12 +1,12 @@
+import { adminOrder } from "@data/adminOrders";
 import { test } from "@fixtures/adminFixture";
-import { generateOrder } from "@helpers/ordersGenerator";
 import { generateProduct } from "@helpers/productsGenerator";
+import { mockOverview } from "@mock/admin/overviewMock";
 import { expect } from "@playwright/test";
-import type { ShippingAddress } from "@typings/checkout";
 import { OrderStatus } from "../../enums/orderStatus";
 
 test.describe("Admin overview", { tag: "@admin" }, () => {
-  test("shows dashboard totals, recent orders, and low stock products", async ({ adminOverviewPage }) => {
+  test("shows dashboard totals, recent orders, and low stock products", async ({ page, adminOverviewPage }) => {
     // Arrange
     const expectedTitle = "Admin Dashboard";
     const expectedProductCount = "4";
@@ -18,31 +18,13 @@ test.describe("Admin overview", { tag: "@admin" }, () => {
     const thresholdProduct = generateProduct(9003, { name: "Mock threshold stock", price: 70, stockQuantity: 5 });
     const plentifulProduct = generateProduct(9004, { name: "Mock plentiful stock", stockQuantity: 10 });
     const products = [zeroStockProduct, lowStockProduct, thresholdProduct, plentifulProduct];
-    const address: ShippingAddress = {
-      street: "123 Main Street",
-      city: "Warsaw",
-      state: "Mazovia",
-      zipCode: "00-001",
-      country: "Poland",
-    };
-    const orderSeeds = [
-      [zeroStockProduct, OrderStatus.PENDING],
-      [lowStockProduct, OrderStatus.PAID],
-      [thresholdProduct, OrderStatus.CANCELLED],
-    ] as const;
-    const orders = orderSeeds.map(([product, status], index) => {
-      const cart = {
-        username: "mock-customer",
-        items: [{ productId: product.id, quantity: 1 }],
-        totalPrice: product.price,
-        totalItems: 1,
-      };
-      return {
-        ...generateOrder(9001 + index, cart, [product], address),
-        status,
-      };
-    });
-    await adminOverviewPage.mockOverview(products, orders);
+    const street = "123 Main Street";
+    const orders = [
+      adminOrder(9001, zeroStockProduct, OrderStatus.PENDING, street),
+      adminOrder(9002, lowStockProduct, OrderStatus.PAID, street),
+      adminOrder(9003, thresholdProduct, OrderStatus.CANCELLED, street),
+    ];
+    await mockOverview(page, products, orders);
 
     // Act
     await adminOverviewPage.goto();
@@ -68,13 +50,13 @@ test.describe("Admin overview", { tag: "@admin" }, () => {
     await expect(adminOverviewPage.links.inventory).toHaveAttribute("href", "/admin/inventory");
   });
 
-  test("shows zero totals and empty sections when there is no activity", async ({ adminOverviewPage }) => {
+  test("shows zero totals and empty sections when there is no activity", async ({ page, adminOverviewPage }) => {
     // Arrange
     const expectedCount = "0";
     const expectedRevenue = "$0.00";
     const expectedNoRecentOrders = "No orders found";
     const expectedNoLowStockProducts = "No low stock products";
-    await adminOverviewPage.mockOverview([], []);
+    await mockOverview(page, [], []);
 
     // Act
     await adminOverviewPage.goto();

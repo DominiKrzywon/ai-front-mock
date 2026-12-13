@@ -1,22 +1,16 @@
+import { adminOrder } from "@data/adminOrders";
 import { test } from "@fixtures/adminFixture";
 import { apiEndpoints } from "@helpers/apiEndpoints";
-import { generateOrder } from "@helpers/ordersGenerator";
 import { generateProduct } from "@helpers/productsGenerator";
 import { waitForApiResponse } from "@helpers/waitForApiResponse";
+import { mockOrders } from "@mock/admin/ordersMock";
 import { expect } from "@playwright/test";
 import type { Order } from "@typings/checkout";
 import { OrderStatus } from "../../enums/orderStatus";
 
 function paidOrder(id: number): Order {
-  const address = { street: "123 Main St", city: "Warsaw", state: "Mazovia", zipCode: "00-001", country: "Poland" };
   const product = generateProduct(9001, { name: "Mock cable", price: 20 });
-  const cart = {
-    username: "mock-customer",
-    items: [{ productId: product.id, quantity: 1 }],
-    totalItems: 1,
-    totalPrice: product.price,
-  };
-  return { ...generateOrder(id, cart, [product], address), status: OrderStatus.PAID };
+  return adminOrder(id, product, OrderStatus.PAID);
 }
 
 test.describe("Admin orders", { tag: "@admin" }, () => {
@@ -26,7 +20,7 @@ test.describe("Admin orders", { tag: "@admin" }, () => {
     const order = paidOrder(9001);
     const otherOrder = paidOrder(9002);
     const expectedDetailTitle = `Order #${order.id}`;
-    const statusUpdates = await adminOrdersPage.mockOrders([order, otherOrder]);
+    const statusUpdates = await mockOrders(page, [order, otherOrder]);
     await adminOrdersPage.goto();
     await expect(adminOrdersPage.listStatus(order.id)).toHaveText(order.status);
 
@@ -65,7 +59,7 @@ test.describe("Admin orders", { tag: "@admin" }, () => {
     // Arrange
     const expectedEmptyMessage = "No orders found";
     const order = paidOrder(9001);
-    const statusUpdates = await adminOrdersPage.mockOrders([order]);
+    const statusUpdates = await mockOrders(page, [order]);
     await adminOrdersPage.goto();
     await expect(adminOrdersPage.title).toHaveText("Manage Orders");
     await expect(adminOrdersPage.listStatus(order.id)).toHaveText(order.status);

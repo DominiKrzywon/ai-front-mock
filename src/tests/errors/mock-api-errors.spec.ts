@@ -1,7 +1,10 @@
 import { test } from "@fixtures/checkoutFixture";
-import { apiEndpoints, apiRoute } from "@helpers/apiEndpoints";
+import { apiEndpoints } from "@helpers/apiEndpoints";
+import { isOrderSubmission } from "@helpers/apiRequests";
 import { generateProduct } from "@helpers/productsGenerator";
 import { waitForApiResponse } from "@helpers/waitForApiResponse";
+import { mockCart } from "@mock/cartMock";
+import { mockOrderError, mockOrderNetworkError } from "@mock/checkoutMock";
 import type { Page } from "@playwright/test";
 import { expect } from "@playwright/test";
 import { CheckoutField } from "../../enums/checkoutField";
@@ -153,14 +156,13 @@ test.describe("Product details", { tag: "@errors" }, () => {
 
   test("adding an in-stock product shows an error when the cart request returns 500", async ({
     page,
-    cartPage,
     productDetailsPage,
   }) => {
     // Arrange
     const expectedError = "Failed to update cart. Please try again.";
     const product = generateProduct(productId, { stockQuantity: 5 });
 
-    await cartPage.mockCart([product]);
+    await mockCart(page, [product]);
     await productDetailsPage.mockProduct(product);
     await productDetailsPage.mockAddToCartError();
     await productDetailsPage.gotoProduct(product.id);
@@ -190,7 +192,7 @@ test.describe("Checkout", { tag: "@errors" }, () => {
     const expectedError = "ZIP code is invalid";
     const { address, cart, orderAttempts } = await prepareCheckout();
     const originalCart = cart.snapshot();
-    await checkoutPage.mockOrderError(400, { zipCode: expectedError });
+    await mockOrderError(page, 400, { zipCode: expectedError });
     await checkoutPage.goto();
     await checkoutPage.fillAddress(address);
 
@@ -220,7 +222,7 @@ test.describe("Checkout", { tag: "@errors" }, () => {
     const expectedQuantity = "2";
     const expectedTotal = "$49.00";
     const { address, product, orderAttempts } = await prepareCheckout();
-    await checkoutPage.mockOrderError(409, { message: "Insufficient stock for this product" });
+    await mockOrderError(page, 409, { message: "Insufficient stock for this product" });
     await checkoutPage.goto();
     await checkoutPage.fillAddress(address);
 
@@ -250,7 +252,7 @@ test.describe("Checkout", { tag: "@errors" }, () => {
     const expectedButton = "Place Order";
     const { address, cart, orderAttempts } = await prepareCheckout();
     const originalCart = cart.snapshot();
-    await checkoutPage.mockOrderError(503, { message: expectedError });
+    await mockOrderError(page, 503, { message: expectedError });
     await checkoutPage.goto();
     await checkoutPage.fillAddress(address);
 
@@ -279,14 +281,14 @@ test.describe("Checkout", { tag: "@errors" }, () => {
     const expectedButton = "Place Order";
     const { address, cart, orderAttempts } = await prepareCheckout();
     const originalCart = cart.snapshot();
-    await checkoutPage.mockOrderNetworkError();
+    await mockOrderNetworkError(page);
     await checkoutPage.goto();
     await checkoutPage.fillAddress(address);
 
     // Act
     await Promise.all([
       page.waitForEvent("requestfailed", {
-        predicate: (request) => request.method() === "POST" && request.url() === apiRoute(apiEndpoints.orders),
+        predicate: isOrderSubmission,
       }),
       checkoutPage.submitButton.click(),
     ]);

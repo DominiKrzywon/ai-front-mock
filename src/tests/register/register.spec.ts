@@ -1,6 +1,7 @@
 import { test } from "@fixtures/registerFixture";
 import { apiEndpoints } from "@helpers/apiEndpoints";
 import { waitForApiResponse } from "@helpers/waitForApiResponse";
+import { mockDuplicateUsername, mockRegistrationSuccess } from "@mock/registerMock";
 import { expect } from "@playwright/test";
 import type { Registration } from "@typings/registration";
 
@@ -12,7 +13,7 @@ const registration: Registration = {
   lastName: "Tester",
 };
 
-test.use({ skipAutoLogin: true });
+test.use({ storageState: { cookies: [], origins: [] } });
 
 test.describe("Registration", { tag: "@register" }, () => {
   test("requires all fields before submitting", async ({ page, registerPage }) => {
@@ -77,7 +78,7 @@ test.describe("Registration", { tag: "@register" }, () => {
   test("submits registration data and redirects to sign in", async ({ page, registerPage, loginPage }) => {
     // Arrange
     const expectedFeedback = "Registration successful! You can now log in.";
-    await registerPage.mockSuccess();
+    await mockRegistrationSuccess(page);
     await registerPage.goto();
     await registerPage.fill(registration);
 
@@ -98,7 +99,7 @@ test.describe("Registration", { tag: "@register" }, () => {
   test("shows a username conflict and keeps the form available", async ({ page, registerPage }) => {
     // Arrange
     const expectedFeedback = "Username already exists";
-    await registerPage.mockDuplicateUsername();
+    await mockDuplicateUsername(page);
     await registerPage.goto();
     await registerPage.fill(registration);
 

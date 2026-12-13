@@ -1,13 +1,11 @@
-import type { InventoryMovementType } from "../enums/inventoryMovementType";
-import type { StockStatus } from "../enums/stockStatus";
-
-export type AdminPageResult<T> = {
-  content: T[];
-  pageNumber: number;
-  pageSize: number;
-  totalElements: number;
-  totalPages: number;
-};
+type StockStatus = "IN_STOCK" | "LOW_STOCK" | "OUT_OF_STOCK";
+type InventoryMovementType =
+  | "INITIAL_STOCK"
+  | "ADMIN_ADJUSTMENT"
+  | "ORDER_DEDUCTED"
+  | "ORDER_RESTORED"
+  | "PURCHASE_RECEIVED"
+  | "RETURN_RESTOCKED";
 
 export type InventoryItem = {
   productId: number;

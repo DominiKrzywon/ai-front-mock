@@ -2,6 +2,7 @@ import { test } from "@fixtures/adminFixture";
 import { apiEndpoints } from "@helpers/apiEndpoints";
 import { generateProduct } from "@helpers/productsGenerator";
 import { waitForApiResponse } from "@helpers/waitForApiResponse";
+import { mockProductDeletion } from "@mock/admin/productsMock";
 import { expect } from "@playwright/test";
 
 test.describe("Admin products", { tag: "@admin" }, () => {
@@ -10,7 +11,7 @@ test.describe("Admin products", { tag: "@admin" }, () => {
     const expectedConfirmation = "Are you sure you want to delete this product?";
     const expectedEmptyMessage = "No products found";
     const product = generateProduct(9001, { name: "Mock cable" });
-    const deleteAttempts = await adminProductsPage.mockProductDeletion(product, 204);
+    const deleteAttempts = await mockProductDeletion(page, product, 204);
     await adminProductsPage.goto();
     await expect(adminProductsPage.productRow(product.id)).toContainText(product.name);
 
@@ -35,7 +36,7 @@ test.describe("Admin products", { tag: "@admin" }, () => {
     const expectedConfirmation = "Are you sure you want to delete this product?";
     const expectedAlert = "Failed to delete product. Please try again.";
     const product = generateProduct(9001, { name: "Mock cable" });
-    const deleteAttempts = await adminProductsPage.mockProductDeletion(product, 409);
+    const deleteAttempts = await mockProductDeletion(page, product, 409);
     await adminProductsPage.goto();
 
     // Act
